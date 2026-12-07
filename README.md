@@ -40,10 +40,18 @@ NEXT_PUBLIC_API_URL="http://localhost:3001"
 ```
 
 ### Bước 3: Khởi tạo Database & Seed dữ liệu mẫu
+**Cách A — Dùng Prisma migrate + seed:**
 ```powershell
 npm.cmd --workspace=apps/api run prisma:generate
 npm.cmd --workspace=apps/api run prisma:migrate -- --name init
 npm.cmd --workspace=apps/api run prisma:seed
+```
+
+**Cách B — Import trực tiếp từ file backup SQL (`backup_mentals.sql`):**
+Tạo database `mentals` trống trong PostgreSQL rồi chạy:
+```powershell
+psql -h localhost -p 5432 -U postgres -d mentals -f apps\api\prisma\backup_mentals.sql
+npm.cmd --workspace=apps/api run prisma:generate
 ```
 
 ---
