@@ -1,0 +1,398 @@
+{
+  "psychological_assessments_extra": [
+    {
+      "id": "assess_self_esteem",
+      "code": "RSES-10",
+      "title": "Thang đo Lòng tự trọng & Sự tự tin Bản thân (Rosenberg)",
+      "short_description": "Giúp học sinh nhận diện mức độ chấp nhận bản thân, sự tự tin và xu hướng tự ti, so sánh mình với người khác.",
+      "purpose": "Dựa trên nguyên tắc tôn trọng và phát huy tiềm năng cá nhân trong tham vấn học đường, bài test giúp học sinh đánh giá cái nhìn của chính mình về giá trị bản thân.",
+      "target_audience": "Học sinh THCS & THPT",
+      "estimated_minutes": 3,
+      "question_count": 10,
+      "instructions": "Dưới đây là một số câu nói mô tả cảm nhận chung về bản thân. Hãy chọn mức độ đồng ý phù hợp nhất với suy nghĩ hiện tại của em.",
+      "options": [
+        {
+          "value": 1,
+          "label": "Hoàn toàn không đồng ý"
+        },
+        {
+          "value": 2,
+          "label": "Không đồng ý"
+        },
+        {
+          "value": 3,
+          "label": "Đồng ý"
+        },
+        {
+          "value": 4,
+          "label": "Hoàn toàn đồng ý"
+        }
+      ],
+      "questions": [
+        {
+          "id": 1,
+          "category": "positive_self",
+          "reverse_scored": false,
+          "text": "Tôi cảm thấy mình là người có giá trị, ít nhất là ngang bằng với những người khác."
+        },
+        {
+          "id": 2,
+          "category": "positive_self",
+          "reverse_scored": false,
+          "text": "Tôi cảm thấy mình có nhiều phẩm chất tốt đẹp."
+        },
+        {
+          "id": 3,
+          "category": "negative_self",
+          "reverse_scored": true,
+          "text": "Nhìn chung, tôi có xu hướng nghĩ rằng mình là một kẻ thất bại."
+        },
+        {
+          "id": 4,
+          "category": "positive_self",
+          "reverse_scored": false,
+          "text": "Tôi có thể làm mọi việc tốt như hầu hết những bạn khác."
+        },
+        {
+          "id": 5,
+          "category": "negative_self",
+          "reverse_scored": true,
+          "text": "Tôi cảm thấy mình không có nhiều điều để tự hào."
+        },
+        {
+          "id": 6,
+          "category": "positive_self",
+          "reverse_scored": false,
+          "text": "Tôi có thái độ tích cực đối với bản thân mình."
+        },
+        {
+          "id": 7,
+          "category": "positive_self",
+          "reverse_scored": false,
+          "text": "Nhìn chung, tôi hài lòng với con người hiện tại của mình."
+        },
+        {
+          "id": 8,
+          "category": "negative_self",
+          "reverse_scored": true,
+          "text": "Tôi ước gì mình có thể tôn trọng bản thân nhiều hơn."
+        },
+        {
+          "id": 9,
+          "category": "negative_self",
+          "reverse_scored": true,
+          "text": "Đôi lúc tôi thực sự cảm thấy mình thật vô dụng."
+        },
+        {
+          "id": 10,
+          "category": "negative_self",
+          "reverse_scored": true,
+          "text": "Thỉnh thoảng tôi nghĩ mình chẳng được tích sự gì cả."
+        }
+      ],
+      "scoring_logic": {
+        "note": "Các câu có reverse_scored = true (câu 3, 5, 8, 9, 10) được tính điểm ngược lại (1->4, 2->3, 3->2, 4->1). Tổng điểm từ 10 đến 40.",
+        "levels": [
+          {
+            "level": "low_self_esteem",
+            "min_score": 10,
+            "max_score": 20,
+            "label": "Lòng tự trọng thấp - Xu hướng tự ti và khắt khe với bản thân",
+            "summary": "Em đang có xu hướng nhìn nhận bản thân qua lăng kính khắt khe, dễ tự trách và so sánh mình với người khác. Mỗi cá nhân đều có giá trị độc bản riêng mà có thể em chưa nhận ra.",
+            "recommendations": {
+              "article_slugs": [
+                "ngung-so-sanh-ban-than-voi-nguoi-khac",
+                "cach-nhan-dien-va-goi-ten-cam-xuc"
+              ],
+              "chat_topic_id": "topic_5",
+              "suggest_counseling": true,
+              "counseling_note": "Trò chuyện cùng AI Boxchat hoặc chuyên viên tâm lý sẽ giúp em khám phá lại những điểm mạnh ẩn giấu của chính mình."
+            }
+          },
+          {
+            "level": "normal_self_esteem",
+            "min_score": 21,
+            "max_score": 30,
+            "label": "Lòng tự trọng ở mức cân bằng",
+            "summary": "Em có cái nhìn tương đối thực tế về bản thân: biết nhận ra ưu điểm và chấp nhận những mặt còn hạn chế để hoàn thiện.",
+            "recommendations": {
+              "article_slugs": [
+                "ngung-so-sanh-ban-than-voi-nguoi-khac"
+              ],
+              "chat_topic_id": "topic_5",
+              "suggest_counseling": false
+            }
+          },
+          {
+            "level": "high_self_esteem",
+            "min_score": 31,
+            "max_score": 40,
+            "label": "Tự tin và trân trọng giá trị bản thân cao",
+            "summary": "Em có nền tảng tâm lý vững vàng, biết yêu thương và tôn trọng chính mình. Đây là nguồn lực tuyệt vời giúp em vượt qua các thử thách tuổi học đường.",
+            "recommendations": {
+              "article_slugs": [
+                "cach-giai-quyet-mau-thuan-voi-ban-be"
+              ],
+              "chat_topic_id": "topic_7",
+              "suggest_counseling": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "assess_study_skills",
+      "code": "SLM-10",
+      "title": "Bảng đánh giá Phương pháp & Động cơ Học tập",
+      "short_description": "Xác định rào cản trong việc học (mất tập trung, trì hoãn, thiếu phương pháp hay mất động lực) dựa trên chuyên đề Tư vấn học tập.",
+      "purpose": "Giúp học sinh nhận diện nguyên nhân dẫn đến kết quả học tập chưa như ý hoặc tình trạng ngồi vào bàn học nhưng không hiệu quả.",
+      "target_audience": "Học sinh THCS & THPT",
+      "estimated_minutes": 4,
+      "question_count": 10,
+      "instructions": "Đánh giá tần suất các thói quen học tập dưới đây của em trong học kỳ này.",
+      "options": [
+        {
+          "value": 0,
+          "label": "Hiếm khi / Không bao giờ"
+        },
+        {
+          "value": 1,
+          "label": "Thỉnh thoảng"
+        },
+        {
+          "value": 2,
+          "label": "Thường xuyên"
+        },
+        {
+          "value": 3,
+          "label": "Luôn luôn"
+        }
+      ],
+      "questions": [
+        {
+          "id": 1,
+          "category": "focus",
+          "text": "Khi ngồi vào bàn học, tôi rất dễ bị phân tâm bởi điện thoại, mạng xã hội hoặc tiếng ồn xung quanh."
+        },
+        {
+          "id": 2,
+          "category": "procrastination",
+          "text": "Tôi thường xuyên trì hoãn việc làm bài tập cho đến sát hạn nộp hoặc sát ngày thi mới học dồn."
+        },
+        {
+          "id": 3,
+          "category": "planning",
+          "text": "Tôi không có thời gian biểu học tập rõ ràng và thường không biết nên bắt đầu từ môn nào."
+        },
+        {
+          "id": 4,
+          "category": "method",
+          "text": "Tôi chủ yếu học thuộc lòng máy móc mà chưa biết cách tóm tắt ý chính hay sơ đồ hóa kiến thức."
+        },
+        {
+          "id": 5,
+          "category": "motivation",
+          "text": "Tôi cảm thấy chán nản, không hiểu mình đang học những kiến thức này để làm gì."
+        },
+        {
+          "id": 6,
+          "category": "help_seeking",
+          "text": "Khi gặp bài khó hoặc không hiểu bài trên lớp, tôi ngại hỏi thầy cô và bạn bè."
+        },
+        {
+          "id": 7,
+          "category": "fatigue",
+          "text": "Tôi thường xuyên thức khuya học bài nhưng ban ngày trên lớp lại uể oải, buồn ngủ."
+        },
+        {
+          "id": 8,
+          "category": "test_strategy",
+          "text": "Khi vào phòng thi, tôi hay bị cuống, phân bổ thời gian không hợp lý dẫn đến làm sót câu dễ."
+        },
+        {
+          "id": 9,
+          "category": "self_efficacy",
+          "text": "Chỉ cần gặp một điểm số kém là tôi muốn bỏ cuộc và nghĩ mình không có năng lực ở môn học đó."
+        },
+        {
+          "id": 10,
+          "category": "environment",
+          "text": "Góc học tập của tôi bừa bộn hoặc không đủ yên tĩnh khiến tôi khó duy trì sự tập trung quá 15 phút."
+        }
+      ],
+      "scoring_logic": {
+        "note": "Tổng điểm từ 0 đến 30. Điểm càng cao cho thấy rào cản về phương pháp và động cơ học tập càng lớn.",
+        "levels": [
+          {
+            "level": "effective",
+            "min_score": 0,
+            "max_score": 9,
+            "label": "Phương pháp & Thói quen học tập hiệu quả",
+            "summary": "Em đã xây dựng được tính tự giác, biết cách quản lý thời gian và có phương pháp tiếp cận kiến thức chủ động.",
+            "recommendations": {
+              "article_slugs": [
+                "ky-nang-quan-ly-thoi-gian"
+              ],
+              "chat_topic_id": "thpt_2",
+              "suggest_counseling": false
+            }
+          },
+          {
+            "level": "needs_adjustment",
+            "min_score": 10,
+            "max_score": 19,
+            "label": "Cần điều chỉnh phương pháp & nhịp độ học tập",
+            "summary": "Em có tinh thần học tập nhưng đang vướng phải một số thói quen gây mất tập trung hoặc trì hoãn, khiến việc học tốn nhiều thời gian mà hiệu quả chưa cao.",
+            "recommendations": {
+              "article_slugs": [
+                "ky-nang-quan-ly-thoi-gian",
+                "lam-sao-de-vuot-qua-ap-luc-thi-cu"
+              ],
+              "chat_topic_id": "thpt_2",
+              "suggest_counseling": true,
+              "counseling_note": "Em có thể trao đổi với AI Boxchat để lập thử một thời gian biểu Pomodoro phù hợp với lịch học của mình."
+            }
+          },
+          {
+            "level": "struggling",
+            "min_score": 20,
+            "max_score": 30,
+            "label": "Đang gặp rào cản lớn về động lực & kỹ năng học tập",
+            "summary": "Việc học hiện tại đang làm em kiệt sức và mất phương hướng. Đây không phải lỗi do em kém thông minh mà do em chưa tìm được phương pháp phù hợp.",
+            "recommendations": {
+              "article_slugs": [
+                "lam-sao-de-vuot-qua-ap-luc-thi-cu",
+                "nhung-dau-hieu-cho-thay-ban-can-duoc-ho-tro"
+              ],
+              "chat_topic_id": "topic_1",
+              "suggest_counseling": true,
+              "counseling_note": "Khuyến nghị đặt lịch gặp Chuyên viên tham vấn hoặc Giáo viên chủ nhiệm để cùng tháo gỡ rào cản học tập."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "assess_digital_balance",
+      "code": "IAD-8",
+      "title": "Thang đo Sàng lọc Cân bằng Sử dụng Game & Mạng xã hội",
+      "short_description": "Giúp học sinh tự kiểm tra mức độ phụ thuộc vào điện thoại, game online và mạng xã hội trong đời sống hàng ngày.",
+      "purpose": "Dựa trên nội dung phòng ngừa hành vi lệch chuẩn và nghiện game trong trường học, hỗ trợ học sinh nhận diện sớm dấu hiệu mất cân bằng thế giới ảo và thực tại.",
+      "target_audience": "Học sinh Tiểu học (lớp 4-5), THCS & THPT",
+      "estimated_minutes": 3,
+      "question_count": 8,
+      "instructions": "Hãy trả lời trung thực về thói quen sử dụng điện thoại, máy tính, chơi game hoặc lướt mạng xã hội của em trong 1 tháng qua.",
+      "options": [
+        {
+          "value": 0,
+          "label": "Không bao giờ"
+        },
+        {
+          "value": 1,
+          "label": "Thỉnh thoảng"
+        },
+        {
+          "value": 2,
+          "label": "Thường xuyên"
+        },
+        {
+          "value": 3,
+          "label": "Rất thường xuyên"
+        }
+      ],
+      "questions": [
+        {
+          "id": 1,
+          "category": "time_control",
+          "text": "Tôi thường xuyên dùng điện thoại/chơi game lâu hơn nhiều so với thời gian dự định ban đầu."
+        },
+        {
+          "id": 2,
+          "category": "mood_modification",
+          "text": "Tôi tìm đến game hoặc mạng xã hội như cách duy nhất để trốn tránh nỗi buồn, sự lo âu hoặc áp lực."
+        },
+        {
+          "id": 3,
+          "category": "withdrawal",
+          "text": "Tôi cảm thấy bồn chồn, bực bội hoặc cáu gắt khi bị ngắt kết nối mạng hoặc bị người lớn nhắc cất điện thoại."
+        },
+        {
+          "id": 4,
+          "category": "academic_impact",
+          "text": "Việc học tập và điểm số của tôi bị giảm sút vì dành quá nhiều thời gian cho thiết bị điện tử."
+        },
+        {
+          "id": 5,
+          "category": "sleep_impact",
+          "text": "Tôi thường xuyên thức quá khuya (sau 12h đêm) để lướt mạng hoặc chơi game."
+        },
+        {
+          "id": 6,
+          "category": "social_replacement",
+          "text": "Tôi thích giao tiếp qua mạng/game hơn là trò chuyện trực tiếp với gia đình và bạn bè ngoài đời."
+        },
+        {
+          "id": 7,
+          "category": "failed_control",
+          "text": "Tôi đã nhiều lần tự nhủ sẽ giảm bớt thời gian chơi game/lướt mạng nhưng không làm được."
+        },
+        {
+          "id": 8,
+          "category": "loss_of_interest",
+          "text": "Tôi không còn hứng thú với các hoạt động thể thao, sở thích ngoài trời như trước đây nữa."
+        }
+      ],
+      "scoring_logic": {
+        "note": "Tổng điểm từ 0 đến 24.",
+        "levels": [
+          {
+            "level": "balanced",
+            "min_score": 0,
+            "max_score": 7,
+            "label": "Sử dụng thiết bị số lành mạnh & cân bằng",
+            "summary": "Em kiểm soát tốt thời gian sử dụng công nghệ phục vụ học tập và giải trí mà không làm ảnh hưởng đến sức khỏe hay các mối quan hệ.",
+            "recommendations": {
+              "article_slugs": [
+                "ky-nang-quan-ly-thoi-gian"
+              ],
+              "chat_topic_id": "topic_7",
+              "suggest_counseling": false
+            }
+          },
+          {
+            "level": "warning",
+            "min_score": 8,
+            "max_score": 15,
+            "label": "Có dấu hiệu lệ thuộc nhẹ - Cần thiết lập lại ranh giới",
+            "summary": "Thiết bị điện tử đang chiếm dần thời gian nghỉ ngơi và học tập của em. Đôi khi em dùng thế giới ảo để xoa dịu cảm xúc tiêu cực ngoài đời thực.",
+            "recommendations": {
+              "article_slugs": [
+                "ky-nang-quan-ly-thoi-gian",
+                "cach-nhan-dien-va-goi-ten-cam-xuc"
+              ],
+              "chat_topic_id": "topic_6",
+              "suggest_counseling": true,
+              "counseling_note": "Em có thể chia sẻ với AI Boxchat về những điều đang khiến em căng thẳng để tìm cách giải tỏa lành mạnh hơn."
+            }
+          },
+          {
+            "level": "high_dependency",
+            "min_score": 16,
+            "max_score": 24,
+            "label": "Nguy cơ lệ thuộc cao - Cần sự đồng hành tháo gỡ",
+            "summary": "Việc sử dụng game/mạng xã hội đang ảnh hưởng rõ rệt đến giấc ngủ, sức khỏe và kết quả học tập của em. Hãy để chuyên viên tâm lý cùng em tìm nguyên nhân gốc rễ và lấy lại cân bằng.",
+            "recommendations": {
+              "article_slugs": [
+                "nhung-dau-hieu-cho-thay-ban-can-duoc-ho-tro",
+                "khi-nao-nen-tim-den-chuyen-vien-tam-ly"
+              ],
+              "chat_topic_id": "topic_6",
+              "suggest_counseling": true,
+              "counseling_note": "Hệ thống khuyến khích em đặt lịch hẹn riêng tư với Chuyên viên Tham vấn Tâm lý trường để được hỗ trợ thiết lập kế hoạch cân bằng."
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,543 @@
+{
+  "metadata": {
+    "source": "Tài liệu Bồi dưỡng năng lực cho cán bộ, giáo viên làm công tác tư vấn tâm lý trong trường phổ thông (PGS.TS. Nguyễn Đức Sơn chủ biên - NXB Giáo dục Việt Nam)",
+    "legal_basis": [
+      "Thông tư số 31/2017/TT-BGDĐT ngày 18/12/2017 của Bộ GD&ĐT hướng dẫn thực hiện công tác tư vấn tâm lý cho học sinh trong trường phổ thông",
+      "Quyết định số 5886/QĐ-BGDĐT ngày 28/12/2017 ban hành Chương trình hành động phòng, chống bạo lực học đường",
+      "Quyết định số 1876/QĐ-BGDĐT ngày 21/05/2018 ban hành Chương trình bồi dưỡng năng lực tư vấn cho giáo viên phổ thông"
+    ],
+    "target_system_roles": [
+      "STUDENT",
+      "TEACHER",
+      "COUNSELOR",
+      "PRINCIPAL"
+    ]
+  },
+  "ai_boxchat_advanced": {
+    "five_stage_counseling_workflow": [
+      {
+        "stage": 1,
+        "name": "Thiết lập quan hệ & Thỏa thuận an toàn",
+        "goal": "Tạo mối quan hệ tin tưởng, giải tỏa sự hoang mang hoặc phòng vệ ban đầu của học sinh.",
+        "ai_prompt_instruction": "Thể hiện thái độ cởi mở, bình tĩnh, thành thật. Giải thích rõ nguyên tắc bảo mật thông tin và vai trò hỗ trợ của AI. Nếu học sinh đang nóng nảy hoặc khó chịu, xem đó là phản ứng tự nhiên và giữ sự điềm tĩnh."
+      },
+      {
+        "stage": 2,
+        "name": "Thu thập thông tin & Xác định vấn đề",
+        "goal": "Tìm hiểu mối quan tâm chủ yếu, hoàn cảnh (gia đình, học tập, bạn bè) và mặt mạnh của học sinh.",
+        "ai_prompt_instruction": "Khai thác sự kiện và cảm xúc đi kèm bằng kỹ năng khuyến khích, đặt câu hỏi mở, diễn đạt lại và phản ánh cảm xúc. Tóm lược để làm sáng tỏ phạm vi vấn đề."
+      },
+      {
+        "stage": 3,
+        "name": "Xác định mục tiêu thiết thực",
+        "goal": "Giúp học sinh định hướng điều mong muốn đạt được trong tầm kiểm soát của bản thân.",
+        "ai_prompt_instruction": "Đặt câu hỏi như 'Em muốn điều gì xảy ra?' hoặc 'Nếu mọi chuyện cải thiện thì sẽ trông như thế nào?'. Chấp nhận cảm xúc nhưng hướng học sinh vào mục tiêu cụ thể có thể bắt đầu ngay hiện tại."
+      },
+      {
+        "stage": 4,
+        "name": "Tìm kiếm các giải pháp thay thế",
+        "goal": "Khơi gợi tư duy đa chiều và chia nhỏ vấn đề lớn thành các bước nhỏ khả thi.",
+        "ai_prompt_instruction": "Hỏi 'Theo em có những cách nào khác nhau để giải quyết vấn đề này?'. Khuyến khích học sinh tự nghĩ giải pháp trước khi gợi ý thêm lựa chọn, giữ vững quyền tự quyết của học sinh."
+      },
+      {
+        "stage": 5,
+        "name": "Đánh giá & Cam kết bước đi nhỏ",
+        "goal": "Giúp học sinh chốt 1 hành động nhỏ thực tế và lường trước khó khăn khi thực hiện.",
+        "ai_prompt_instruction": "Nhắc nhở rằng sự thay đổi cần thời gian và sự kiên nhẫn. Ghi nhận, khen ngợi nỗ lực của học sinh và gợi ý quay lại chia sẻ hoặc đặt lịch gặp chuyên viên nếu cần đồng hành thêm."
+      }
+    ],
+    "grade_specific_topics": {
+      "THCS": [
+        {
+          "id": "thcs_1",
+          "label": "Tâm sinh lý tuổi dậy thì & Cơ thể",
+          "starter_message": "Dạo này cơ thể và cảm xúc của mình thay đổi thất thường, mình rất bối rối.",
+          "ai_first_response": "Giai đoạn 'tuổi trăng tròn' mang đến rất nhiều thay đổi cả về cơ thể lẫn cảm xúc khiến chúng ta dễ thấy bỡ ngỡ. Điều gì đang làm em cảm thấy bối rối hoặc lo lắng nhất lúc này?"
+        },
+        {
+          "id": "thcs_2",
+          "label": "Giao tiếp ứng xử với cha mẹ, thầy cô",
+          "starter_message": "Mình cảm thấy người lớn không tôn trọng và không hiểu suy nghĩ của mình.",
+          "ai_first_response": "Cảm giác tiếng nói của mình không được lắng nghe thật sự rất hụt hẫng. Em có muốn chia sẻ về một tình huống gần đây khiến em cảm thấy như vậy không?"
+        },
+        {
+          "id": "thcs_3",
+          "label": "Tình bạn khác giới & Rung động đầu đời",
+          "starter_message": "Mình bị bạn bè trêu chọc vì chơi thân với một bạn khác giới.",
+          "ai_first_response": "Việc bị trêu chọc quá mức dễ khiến mình ngại ngùng và khó xử khi giao tiếp với bạn bè. Hiện tại cảm xúc của em thế nào và điều đó ảnh hưởng ra sao đến việc đến lớp mỗi ngày?"
+        }
+      ],
+      "THPT": [
+        {
+          "id": "thpt_1",
+          "label": "Hướng nghiệp, chọn ngành & chọn trường",
+          "starter_message": "Mình sắp thi tốt nghiệp rồi mà vẫn chưa biết mình hợp với ngành nào, bố mẹ lại ép theo ý bố mẹ.",
+          "ai_first_response": "Đứng trước ngã rẽ chọn nghề khi bản thân còn mông lung và lại có áp lực từ gia đình hẳn khiến em căng thẳng lắm. Hiện tại em đang thấy mình có hứng thú hay thế mạnh ở lĩnh vực nào?"
+        },
+        {
+          "id": "thpt_2",
+          "label": "Phương pháp học tập & Vượt qua rào cản nhận thức",
+          "starter_message": "Mình học rất nhiều nhưng điểm vẫn thấp và mất hết động lực học tập.",
+          "ai_first_response": "Khi đã bỏ nhiều công sức mà kết quả chưa như mong đợi, cảm giác chán nản và nghi ngờ bản thân là điều dễ hiểu. Chúng ta cùng thử rà soát lại xem khâu nào trong cách học hiện tại đang làm em mệt mỏi nhất nhé?"
+        }
+      ]
+    },
+    "three_tier_intervention_routing": {
+      "tier_1": {
+        "name": "Cấp độ 1 - Phổ quát / Phòng ngừa (80% học sinh)",
+        "criteria": "Khó khăn tâm lý thông thường, băn khoăn lứa tuổi, kỹ năng sống.",
+        "action": "Hỗ trợ qua AI Boxchat, đọc bài viết tại Góc kiến thức và làm trắc nghiệm tự đánh giá."
+      },
+      "tier_2": {
+        "name": "Cấp độ 2 - Nhóm mục tiêu / Can thiệp trực tiếp (15% học sinh)",
+        "criteria": "Thành tích học tập giảm sút rõ rệt, thiếu tập trung, mâu thuẫn kéo dài, hành vi lệch chuẩn nhẹ hoặc hoàn cảnh gia đình biến động.",
+        "action": "Đề xuất đặt lịch tham vấn cá nhân/nhóm với Chuyên viên TLHĐ hoặc Giáo viên chủ nhiệm có bồi dưỡng nghiệp vụ."
+      },
+      "tier_3": {
+        "name": "Cấp độ 3 - Can thiệp chuyên sâu & Khẩn cấp (5% học sinh)",
+        "criteria": "Rối nhiễu tâm lý nghiêm trọng, có ý định tự hủy hoại bản thân, bạo lực học đường nghiêm trọng, bị xâm hại hoặc sử dụng chất gây nghiện.",
+        "action": "Kích hoạt cảnh báo khẩn cấp, kết nối trực tiếp Tổ Hỗ trợ Học sinh, Ban Giám hiệu, gia đình và chuyển tuyến cơ sở y tế/tâm lý lâm sàng ngoài trường."
+      }
+    }
+  },
+  "psychological_assessments_advanced": [
+    {
+      "id": "assess_career_orientation",
+      "code": "RIASEC-MINI",
+      "title": "Trắc nghiệm Khám phá Xu hướng Nghề nghiệp (Holland Rút gọn)",
+      "short_description": "Giúp học sinh THCS & THPT nhận diện nhóm tính cách nổi trội để định hướng chọn tổ hợp môn và ngành nghề phù hợp.",
+      "purpose": "Cơ sở khoa học giúp học sinh tự hiểu năng lực, sở thích bản thân trong hoạt động tư vấn hướng nghiệp nhà trường.",
+      "target_audience": "Học sinh lớp 9 & THPT",
+      "estimated_minutes": 4,
+      "question_count": 12,
+      "instructions": "Đánh dấu mức độ yêu thích của em đối với các hoạt động dưới đây (không phụ thuộc vào việc em đã làm giỏi hay chưa).",
+      "options": [
+        {
+          "value": 0,
+          "label": "Không thích"
+        },
+        {
+          "value": 1,
+          "label": "Bình thường / Hơi thích"
+        },
+        {
+          "value": 2,
+          "label": "Rất thích"
+        }
+      ],
+      "questions": [
+        {
+          "id": 1,
+          "category": "R_Realistic",
+          "text": "Sửa chữa đồ điện tử, lắp ráp mô hình hoặc làm các công việc thực hành kỹ thuật."
+        },
+        {
+          "id": 2,
+          "category": "R_Realistic",
+          "text": "Tham gia các hoạt động ngoài trời, thể thao hoặc trồng trọt, chăm sóc cây cối/vật nuôi."
+        },
+        {
+          "id": 3,
+          "category": "I_Investigative",
+          "text": "Tìm hiểu nguyên lý khoa học, giải các bài toán logic hoặc làm thí nghiệm."
+        },
+        {
+          "id": 4,
+          "category": "I_Investigative",
+          "text": "Đọc sách phân tích chuyên sâu, nghiên cứu dữ liệu và khám phá điều mới."
+        },
+        {
+          "id": 5,
+          "category": "A_Artistic",
+          "text": "Vẽ tranh, thiết kế đồ họa, chơi nhạc cụ, viết lách hoặc sáng tạo nội dung."
+        },
+        {
+          "id": 6,
+          "category": "A_Artistic",
+          "text": "Thể hiện cảm xúc và ý tưởng theo phong cách tự do, không thích sự gò bó khuôn mẫu."
+        },
+        {
+          "id": 7,
+          "category": "S_Social",
+          "text": "Lắng nghe, chia sẻ và giúp đỡ bạn bè giải quyết các khó khăn trong cuộc sống."
+        },
+        {
+          "id": 8,
+          "category": "S_Social",
+          "text": "Tham gia hoạt động tình nguyện, giảng bài cho người khác hoặc làm việc nhóm."
+        },
+        {
+          "id": 9,
+          "category": "E_Enterprising",
+          "text": "Thuyết trình trước đám đông, tranh biện hoặc thuyết phục người khác ủng hộ ý tưởng của mình."
+        },
+        {
+          "id": 10,
+          "category": "E_Enterprising",
+          "text": "Tổ chức sự kiện lớp/trường, làm lớp trưởng hoặc thử sức kinh doanh nhỏ."
+        },
+        {
+          "id": 11,
+          "category": "C_Conventional",
+          "text": "Sắp xếp tài liệu, lập kế hoạch chi tiết, quản lý sổ sách hoặc làm việc với bảng tính."
+        },
+        {
+          "id": 12,
+          "category": "C_Conventional",
+          "text": "Làm việc theo quy trình rõ ràng, cẩn thận và chính xác từng chi tiết."
+        }
+      ],
+      "scoring_logic": {
+        "note": "Cộng điểm theo từng cặp câu hỏi (R: 1-2, I: 3-4, A: 5-6, S: 7-8, E: 9-10, C: 11-12). Chọn 2 nhóm có điểm cao nhất để gợi ý nhóm ngành.",
+        "groups": [
+          {
+            "code": "R",
+            "name": "Kỹ thuật (Realistic)",
+            "traits": "Thực tế, thích vận động, làm việc với máy móc, công cụ.",
+            "suggested_fields": "Kỹ thuật cơ khí, Công nghệ thông tin, Nông lâm, Kiến trúc xây dựng."
+          },
+          {
+            "code": "I",
+            "name": "Nghiên cứu (Investigative)",
+            "traits": "Tư duy logic, thích tìm tòi, phân tích, giải quyết vấn đề.",
+            "suggested_fields": "Khoa học dữ liệu, Y dược, Công nghệ sinh học, Nghiên cứu khoa học."
+          },
+          {
+            "code": "A",
+            "name": "Nghệ thuật (Artistic)",
+            "traits": "Giàu trí tưởng tượng, nhạy cảm, sáng tạo, yêu cái đẹp.",
+            "suggested_fields": "Thiết kế đồ họa, Truyền thông đa phương tiện, Nghệ thuật, Ngôn ngữ."
+          },
+          {
+            "code": "S",
+            "name": "Xã hội (Social)",
+            "traits": "Thân thiện, thấu cảm, thích giao tiếp và hỗ trợ cộng đồng.",
+            "suggested_fields": "Tâm lý học, Sư phạm, Công tác xã hội, Chăm sóc sức khỏe."
+          },
+          {
+            "code": "E",
+            "name": "Quản lý (Enterprising)",
+            "traits": "Năng động, quyết đoán, có khả năng lãnh đạo và thuyết phục.",
+            "suggested_fields": "Quản trị kinh doanh, Marketing, Luật, Quan hệ công chúng."
+          },
+          {
+            "code": "C",
+            "name": "Nghiệp vụ (Conventional)",
+            "traits": "Cẩn thận, ngăn nắp, tuân thủ nguyên tắc và giỏi xử lý số liệu.",
+            "suggested_fields": "Kế toán, Tài chính ngân hàng, Hành chính văn phòng, Logistics."
+          }
+        ]
+      }
+    },
+    {
+      "id": "assess_school_safety_and_behavior",
+      "code": "SSB-8",
+      "title": "Bảng kiểm Mức độ An toàn Học đường & Thích ứng Xã hội",
+      "short_description": "Sàng lọc sớm nguy cơ bị bắt nạt học đường, cô lập xã hội hoặc hành vi lệch chuẩn.",
+      "purpose": "Phát hiện sớm các trường hợp học sinh cần được bảo vệ hoặc hỗ trợ kỹ năng ứng phó trong môi trường học đường (theo Quyết định 5886/QĐ-BGDĐT).",
+      "target_audience": "Học sinh Tiểu học (lớp lớn), THCS & THPT",
+      "estimated_minutes": 3,
+      "question_count": 8,
+      "instructions": "Hãy chọn mức độ thường xuyên xảy ra với em trong 1 tháng gần đây. Thông tin của em được bảo mật.",
+      "options": [
+        {
+          "value": 0,
+          "label": "Không bao giờ"
+        },
+        {
+          "value": 1,
+          "label": "Thỉnh thoảng (1-2 lần)"
+        },
+        {
+          "value": 2,
+          "label": "Thường xuyên (Hàng tuần)"
+        },
+        {
+          "value": 3,
+          "label": "Rất thường xuyên (Gần như mỗi ngày)"
+        }
+      ],
+      "questions": [
+        {
+          "id": 1,
+          "category": "bullying_victim",
+          "text": "Tôi bị bạn bè trêu chọc ác ý, đặt biệt danh xấu hoặc chế giễu ngoại hình."
+        },
+        {
+          "id": 2,
+          "category": "social_exclusion",
+          "text": "Tôi cảm thấy mình cố tình bị tẩy chay, cô lập khỏi các hoạt động chung của lớp."
+        },
+        {
+          "id": 3,
+          "category": "cyberbullying",
+          "text": "Tôi bị nói xấu, tung tin đồn hoặc công kích trên mạng xã hội / nhóm chat."
+        },
+        {
+          "id": 4,
+          "category": "physical_threat",
+          "text": "Tôi lo sợ bị đe dọa, xô đẩy hoặc gây hấn về mặt thể chất khi đến trường."
+        },
+        {
+          "id": 5,
+          "category": "school_avoidance",
+          "text": "Tôi cảm thấy sợ hãi, chán nản và chỉ muốn nghỉ học mỗi sáng thức dậy."
+        },
+        {
+          "id": 6,
+          "category": "anger_control",
+          "text": "Tôi cảm thấy rất khó kiềm chế cơn nóng giận và dễ dùng lời nói/hành động mạnh với người khác."
+        },
+        {
+          "id": 7,
+          "category": "digital_addiction",
+          "text": "Tôi dành quá nhiều thời gian chơi game/mạng xã hội đến mức bỏ bê học tập và giấc ngủ."
+        },
+        {
+          "id": 8,
+          "category": "help_seeking",
+          "text": "Khi gặp chuyện ấm ức ở trường, tôi cảm thấy không có ai đủ tin cậy để chia sẻ."
+        }
+      ],
+      "scoring_logic": {
+        "note": "Tổng điểm từ 0 đến 24. Đặc biệt lưu ý nếu câu 3 hoặc câu 4 có điểm >= 2 thì ưu tiên đề xuất hỗ trợ trực tiếp.",
+        "levels": [
+          {
+            "level": "safe",
+            "min_score": 0,
+            "max_score": 5,
+            "label": "Môi trường giao tiếp & thích ứng tích cực",
+            "summary": "Em đang hòa nhập khá tốt với môi trường học đường và có các mối quan hệ tương đối an toàn.",
+            "recommendations": {
+              "article_slugs": [
+                "ky-nang-giao-tiep-va-lang-nghe",
+                "cach-giai-quyet-mau-thuan-voi-ban-be"
+              ],
+              "chat_topic_id": "topic_2",
+              "suggest_counseling": false
+            }
+          },
+          {
+            "level": "at_risk",
+            "min_score": 6,
+            "max_score": 13,
+            "label": "Có dấu hiệu khó khăn trong hòa nhập / nguy cơ bắt nạt",
+            "summary": "Em đang gặp một số rào cản hoặc tổn thương trong mối quan hệ bạn bè. Đừng giữ im lặng chịu đựng một mình.",
+            "recommendations": {
+              "article_slugs": [
+                "nhan-dien-bat-nat-hoc-duong",
+                "lam-gi-khi-bi-co-lap"
+              ],
+              "chat_topic_id": "topic_2",
+              "suggest_counseling": true,
+              "counseling_note": "Em nên đặt lịch trao đổi riêng với Chuyên viên tâm lý trường để cùng tìm cách bảo vệ bản thân an toàn."
+            }
+          },
+          {
+            "level": "high_risk",
+            "min_score": 14,
+            "max_score": 24,
+            "label": "Cần được bảo vệ và hỗ trợ kịp thời",
+            "summary": "Mức độ bất an và tổn thương của em hiện rất cao. Nhà trường và bộ phận tham vấn luôn sẵn sàng đứng về phía em để giải quyết.",
+            "recommendations": {
+              "article_slugs": [
+                "nhan-dien-bat-nat-hoc-duong",
+                "cach-tim-kiem-su-giup-do-an-toan"
+              ],
+              "chat_topic_id": "topic_2",
+              "suggest_counseling": true,
+              "counseling_note": "Khuyến nghị đặt lịch tham vấn khẩn cấp hoặc báo cho Giáo viên chủ nhiệm / Thầy cô em tin tưởng nhất."
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "knowledge_base_expanded": {
+    "additional_articles": [
+      {
+        "id": "art_07",
+        "category_id": "cat_3",
+        "slug": "nhan-dien-bat-nat-hoc-duong",
+        "title": "Nhận diện bắt nạt học đường và bắt nạt qua mạng: Đừng im lặng chịu đựng",
+        "summary": "Bắt nạt không chỉ là bạo lực thể chất mà còn là sự cô lập, chế giễu hay công kích trên mạng xã hội. Hiểu đúng để tự bảo vệ mình.",
+        "read_time_minutes": 5,
+        "is_featured": true,
+        "status": "published",
+        "tags": [
+          "Bắt nạt học đường",
+          "An toàn",
+          "Kỹ năng bảo vệ bản thân"
+        ],
+        "content_markdown": "### Bắt nạt học đường tồn tại dưới nhiều hình thức\nTheo tài liệu tâm lý học đường, bắt nạt là hành vi cố ý gây tổn thương lặp đi lặp lại với người yếu thế hơn, bao gồm:\n- **Bắt nạt lời nói:** Chế giễu ngoại hình, đặt biệt danh xúc phạm, đe dọa.\n- **Bắt nạt xã hội:** Cố tình tẩy chay, cô lập, tung tin đồn làm xấu hình ảnh của bạn.\n- **Bắt nạt thể chất:** Xô đẩy, đánh đập, lấy hoặc phá hoại đồ dùng cá nhân.\n- **Bắt nạt trực tuyến (Cyberbullying):** Nhắn tin đe dọa, đăng ảnh/video bôi nhọ trong các nhóm chat hoặc mạng xã hội.\n\n### Em cần làm gì nếu mình hoặc bạn bè bị bắt nạt?\n1. **Không tự trách mình:** Lỗi không bao giờ thuộc về người bị bắt nạt.\n2. **Lưu giữ bằng chứng:** Chụp màn hình tin nhắn, bình luận công kích trên mạng.\n3. **Tìm kiếm sự hỗ trợ an toàn:** Chia sẻ ngay với chuyên viên tham vấn tâm lý trường, giáo viên chủ nhiệm hoặc cha mẹ. Phòng Tham vấn cam kết bảo mật và bảo vệ sự an toàn cho em."
+      },
+      {
+        "id": "art_08",
+        "category_id": "cat_3",
+        "slug": "lam-gi-khi-bi-co-lap",
+        "title": "Làm gì khi cảm thấy bị cô lập và lạc lõng trong chính lớp học của mình?",
+        "summary": "Cảm giác bước vào lớp mà không có ai để trò chuyện thật sự rất nặng nề. Cùng tìm cách tháo gỡ từng bước một nhé.",
+        "read_time_minutes": 4,
+        "is_featured": false,
+        "status": "published",
+        "tags": [
+          "Tình bạn",
+          "Cô đơn",
+          "Hòa nhập"
+        ],
+        "content_markdown": "### Chấp nhận cảm xúc mà không phủ nhận giá trị bản thân\nKhi bị nhóm bạn xa lánh, phản ứng đầu tiên của chúng ta thường là tự hỏi *'Mình có gì sai mà mọi người ghét mình?'*. Thực tế, sự bất đồng ở tuổi học trò đôi khi chỉ đến từ hiểu lầm nhỏ hoặc sự khác biệt sở thích.\n\n### Gợi ý từng bước nhỏ để kết nối lại:\n- **Mở rộng vòng kết nối:** Đừng gói gọn thế giới của mình trong một nhóm bạn duy nhất. Em có thể tìm những người bạn cùng sở thích ở câu lạc bộ, lớp học thêm hoặc lớp khác.\n- **Chủ động trò chuyện với 1 người cởi mở nhất:** Bắt đầu từ những câu hỏi nhỏ về bài tập hoặc sở thích chung.\n- **Gặp chuyên viên tâm lý:** Nếu sự cô lập đi kèm với hành vi tẩy chay ác ý, hãy đặt lịch tham vấn để nhà trường có biện pháp hỗ trợ kịp thời."
+      },
+      {
+        "id": "art_09",
+        "category_id": "cat_2",
+        "slug": "ky-nang-quan-ly-thoi-gian",
+        "title": "Kỹ năng quản lý thời gian cho học sinh: Học thông minh thay vì kiệt sức",
+        "summary": "Lịch học dày đặc từ sáng đến tối khiến bạn không còn thời gian thở? Thử áp dụng nguyên tắc phân chia mức độ ưu tiên dưới đây.",
+        "read_time_minutes": 4,
+        "is_featured": false,
+        "status": "published",
+        "tags": [
+          "Quản lý thời gian",
+          "Phương pháp học tập",
+          "Giảm stress"
+        ],
+        "content_markdown": "### Vì sao càng thức khuya học càng kém hiệu quả?\nThiếu ngủ làm suy giảm trí nhớ ngắn hạn và khả năng tập trung. Ngồi vào bàn học 4 tiếng trong trạng thái mệt mỏi không hiệu quả bằng 90 phút tập trung sâu.\n\n### Công thức 3 bước sắp xếp lịch trình:\n1. **Liệt kê & Phân loại:** Chia bài tập thành 2 nhóm: *Cần làm ngay hôm nay* và *Có thể chia nhỏ làm trong tuần*.\n2. **Kỹ thuật Pomodoro (25/5):** Học tập trung cao độ 25 phút (tắt thông báo điện thoại), sau đó nghỉ ngơi đứng dậy vươn vai 5 phút.\n3. **Dành 'khoảng trống thở' cố định:** Luôn chừa ít nhất 30-45 phút mỗi ngày cho hoạt động thư giãn cá nhân (nghe nhạc, đi bộ, trò chuyện với gia đình)."
+      },
+      {
+        "id": "art_10",
+        "category_id": "cat_5",
+        "slug": "cach-tim-kiem-su-giup-do-an-toan",
+        "title": "Cách tìm kiếm sự giúp đỡ an toàn khi gặp khủng hoảng tâm lý",
+        "summary": "Tìm kiếm sự giúp đỡ là biểu hiện của sự dũng cảm và trưởng thành, không phải sự yếu đuối.",
+        "read_time_minutes": 3,
+        "is_featured": false,
+        "status": "published",
+        "tags": [
+          "Kỹ năng sống",
+          "Hỗ trợ khẩn cấp",
+          "Sức khỏe tinh thần"
+        ],
+        "content_markdown": "### Khi nào em cần lên tiếng ngay lập tức?\n- Khi cảm xúc buồn bã, lo âu kéo dài khiến em không thể học tập hay sinh hoạt bình thường.\n- Khi em bị đe dọa, bạo lực, xâm hại hoặc ép buộc làm điều trái với ý muốn.\n- Khi trong đầu xuất hiện suy nghĩ làm đau bản thân.\n\n### Các kênh hỗ trợ an toàn dành cho em:\n1. **Phòng Tham vấn Tâm lý Học đường:** Đặt lịch trực tuyến ngay trên website này (có tùy chọn ẩn danh).\n2. **Thầy cô giáo hoặc người thân đáng tin cậy:** Chọn người biết lắng nghe và tôn trọng em.\n3. **Tổng đài Quốc gia Bảo vệ Trẻ em 111:** Hoạt động 24/7, hoàn toàn miễn phí và bảo mật."
+      }
+    ]
+  },
+  "counseling_system_advanced": {
+    "student_support_plan_template": {
+      "description": "Mẫu Kế hoạch Hỗ trợ Học sinh (HTHS) dành cho Tổ Hỗ trợ Học sinh & Chuyên viên TLHĐ (Chuyên đề 1 & 3)",
+      "fields": [
+        {
+          "key": "case_code",
+          "label": "Mã hồ sơ (Bảo mật)",
+          "example": "HS-HT-2026-015"
+        },
+        {
+          "key": "intervention_tier",
+          "label": "Cấp độ can thiệp",
+          "options": [
+            "Cấp độ 1 (Phòng ngừa)",
+            "Cấp độ 2 (Nhóm mục tiêu)",
+            "Cấp độ 3 (Chuyên sâu / Chuyển tuyến)"
+          ]
+        },
+        {
+          "key": "student_strengths",
+          "label": "Điểm mạnh & Nguồn lực của học sinh",
+          "example": "Ham học hỏi, có năng khiếu vẽ, có bạn thân hỗ trợ."
+        },
+        {
+          "key": "core_difficulties",
+          "label": "Khó khăn tâm lý / rào cản chính",
+          "example": "Lo âu thi cử, mâu thuẫn kỳ vọng nghề nghiệp với phụ huynh."
+        },
+        {
+          "key": "agreed_goals",
+          "label": "Mục tiêu tham vấn đã thống nhất với học sinh",
+          "example": "Giảm tần suất mất ngủ trước kỳ thi; tự tin trình bày nguyện vọng chọn ngành với cha mẹ."
+        },
+        {
+          "key": "action_steps",
+          "label": "Các bước can thiệp cụ thể",
+          "example": "Buổi 1-2: Giải tỏa cảm xúc, hướng dẫn kỹ thuật thư giãn; Buổi 3: Trắc nghiệm hướng nghiệp RIASEC; Buổi 4: Tư vấn phối hợp gia đình (khi có sự đồng ý của HS)."
+        },
+        {
+          "key": "follow_up_evaluation",
+          "label": "Đánh giá tiến bộ sau can thiệp",
+          "example": "Học sinh đã tự lập được kế hoạch ôn tập, tâm trạng ổn định hơn."
+        }
+      ]
+    },
+    "teacher_referral_form_template": {
+      "description": "Biểu mẫu Giáo viên chủ nhiệm / Giáo viên bộ môn giới thiệu học sinh cần hỗ trợ tâm lý (Đảm bảo tính khách quan, không dán nhãn)",
+      "observation_domains": [
+        {
+          "domain": "Học tập / Nhận thức",
+          "indicators": [
+            "Thành tích học tập giảm sút đột ngột",
+            "Mất tập trung kéo dài trong giờ học",
+            "Thường xuyên không hoàn thành bài tập dù trước đó rất chăm chỉ"
+          ]
+        },
+        {
+          "domain": "Cảm xúc / Hành vi",
+          "indicators": [
+            "Thường xuyên buồn bã, uể oải, ngủ gật trên lớp",
+            "Dễ kích động, nóng nảy hoặc phản ứng gay gắt bất thường",
+            "Có dấu hiệu tự làm hại bản thân hoặc hành vi lệch chuẩn"
+          ]
+        },
+        {
+          "domain": "Quan hệ xã hội",
+          "indicators": [
+            "Thu mình, tách biệt khỏi tập thể lớp",
+            "Có dấu hiệu bị bạn bè trêu chọc, cô lập hoặc bắt nạt",
+            "Biến cố gia đình ảnh hưởng trực tiếp đến tâm lý"
+          ]
+        }
+      ],
+      "ethical_reminder": "Giáo viên chỉ ghi nhận các biểu hiện quan sát được một cách khách quan, tôn trọng sự riêng tư của học sinh và không công khai trước lớp."
+    },
+    "principal_dashboard_metrics_seed": {
+      "description": "Dữ liệu thống kê tổng hợp ẩn danh dành riêng cho Ban Giám Hiệu (Không chứa tên, mã số cá nhân hay nội dung chi tiết ca tham vấn)",
+      "academic_year": "2026-2027",
+      "semester": "Học kỳ 1",
+      "summary_stats": {
+        "total_students_accessed_platform": 842,
+        "total_assessments_completed": 516,
+        "total_counseling_sessions": 94,
+        "tier_distribution": {
+          "tier_1_preventive_percent": 79.5,
+          "tier_2_targeted_percent": 16.2,
+          "tier_3_intensive_percent": 4.3
+        },
+        "top_student_concerns_percent": [
+          {
+            "topic": "Áp lực học tập & Thi cử",
+            "percentage": 38.5
+          },
+          {
+            "topic": "Tình bạn & Hòa nhập xã hội",
+            "percentage": 24
+          },
+          {
+            "topic": "Định hướng nghề nghiệp",
+            "percentage": 16.5
+          },
+          {
+            "topic": "Mâu thuẫn gia đình",
+            "percentage": 12
+          },
+          {
+            "topic": "Cảm xúc & Tự tin bản thân",
+            "percentage": 9
+          }
+        ],
+        "recommended_school_wide_programs": [
+          "Chuyên đề toàn trường: Kỹ năng quản lý căng thẳng trước kỳ thi học kỳ",
+          "Tọa đàm hướng nghiệp & Kết nối cha mẹ - học sinh khối 11, 12",
+          "Tập huấn kỹ năng phòng chống bắt nạt học đường và bắt nạt trực tuyến"
+        ]
+      }
+    }
+  },
+  "disclaimer": "This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes."
+}

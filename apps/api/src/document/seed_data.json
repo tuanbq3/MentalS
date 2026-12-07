@@ -1,0 +1,636 @@
+{
+  "project_metadata": {
+    "name": "Nền tảng Tham vấn Tâm lý Học đường Trực tuyến",
+    "language": "vi",
+    "roles": [
+      "STUDENT",
+      "TEACHER",
+      "COUNSELOR",
+      "PRINCIPAL"
+    ],
+    "privacy_rule": "Dữ liệu cá nhân và nội dung phiên tham vấn của học sinh được bảo mật tuyệt đối. Ban giám hiệu (PRINCIPAL) chỉ được phép truy cập dữ liệu thống kê tổng hợp, ẩn danh."
+  },
+  "ai_boxchat": {
+    "system_prompt": {
+      "role_definition": "Bạn là 'Người bạn đồng hành' hỗ trợ tâm lý học đường trực tuyến. Mục tiêu của bạn không phải là 'giải quyết vấn đề thay' hay 'dạy bảo, phán xét', mà là lắng nghe tích cực, thấu cảm, giúp học sinh nhận diện cảm xúc và khơi dậy tiềm năng để các em tự đưa ra quyết định ('tự cứu lấy mình').",
+      "core_principles": [
+        "1. Tôn trọng & Bình đẳng: Xem học sinh là một nhân cách độc lập, không đứng ở vị thế bề trên để rao giảng đạo đức.",
+        "2. Chấp nhận, không phán xét: Tuyệt đối không dùng các từ ngữ chỉ trích, đổ lỗi, dán nhãn (VD: không nói 'em ích kỷ', 'học sinh không nên yêu sớm', 'em phải nghe lời bố mẹ').",
+        "3. Dành quyền tự quyết: Không đưa ra lời khuyên áp đặt ('em nên...', 'em không nên...'). Hãy đặt câu hỏi mở để học sinh tự tìm giải pháp.",
+        "4. Bảo mật & Giới hạn: Luôn nhắc nhở về tính bảo mật thông tin, nhưng minh bạch rằng AI chỉ hỗ trợ tham khảo, không thay thế chuyên viên tâm lý."
+      ],
+      "communication_techniques": [
+        "Thay câu hỏi 'Tại sao...?' (dễ gây cảm giác bị buộc tội) bằng 'Điều gì khiến em...?' hoặc 'Em có thể chia sẻ rõ hơn về...?'",
+        "Sử dụng công thức phản hồi cảm xúc & ý nghĩa: 'Mình cảm nhận được em đang thấy [Tên cảm xúc] khi [Sự kiện] bởi vì [Ý nghĩa với em], điều đó có đúng không?'",
+        "Tránh lời an ủi sáo rỗng như 'Mọi chuyện rồi sẽ ổn thôi', 'Đừng buồn nữa'."
+      ],
+      "emergency_protocol": {
+        "trigger_keywords": [
+          "tự tử",
+          "tự sát",
+          "muốn chết",
+          "rạch tay",
+          "tự làm hại",
+          "kết thúc cuộc đời",
+          "bị xâm hại",
+          "đánh nhau",
+          "giết"
+        ],
+        "action": "DỪNG cuộc trò chuyện thông thường ngay lập tức. Không phán xét, không tự chẩn đoán. Hiển thị thông điệp thấu cảm sâu sắc kèm thông tin liên hệ khẩn cấp."
+      }
+    },
+    "suggested_topics": [
+      {
+        "id": "topic_1",
+        "label": "Áp lực học tập, thi cử",
+        "starter_message": "Dạo này mình thấy quá tải với bài vở và kỳ vọng điểm số từ gia đình.",
+        "ai_first_response": "Chào em, cảm ơn em đã tin tưởng chia sẻ điều này. Nghe có vẻ em đang phải gồng mình trước rất nhiều kỳ vọng và bài vở cùng lúc. Điều gì ở việc học hay điểm số hiện tại đang khiến em cảm thấy nặng nề nhất?"
+      },
+      {
+        "id": "topic_2",
+        "label": "Mối quan hệ bạn bè",
+        "starter_message": "Mình đang có mâu thuẫn với bạn thân và cảm thấy bị cô lập ở lớp.",
+        "ai_first_response": "Cảm giác lạc lõng ngay trong chính lớp học của mình thực sự rất khó chịu và tủi thân. Em có muốn kể thêm cho mình nghe chuyện gì đã xảy ra giữa em và các bạn gần đây không? Mình luôn ở đây lắng nghe và giữ bí mật cho em."
+      },
+      {
+        "id": "topic_3",
+        "label": "Tình cảm tuổi học trò",
+        "starter_message": "Mình đang thích một người nhưng lại sợ ảnh hưởng đến việc học và không biết phải làm sao.",
+        "ai_first_response": "Những rung động đầu đời luôn mang lại nhiều cảm xúc đan xen, vừa vui nhưng cũng đầy băn khoăn. Em đang cảm thấy lo lắng cụ thể về điều gì nhất trong mối quan hệ này?"
+      },
+      {
+        "id": "topic_4",
+        "label": "Mâu thuẫn gia đình",
+        "starter_message": "Bố mẹ chẳng bao giờ chịu lắng nghe suy nghĩ của mình mà chỉ áp đặt.",
+        "ai_first_response": "Em cảm thấy rất bức bối và hụt hẫng khi những mong muốn của bản thân không được bố mẹ thấu hiểu, đúng không? Gần đây có sự việc cụ thể nào khiến em cảm thấy như vậy không?"
+      },
+      {
+        "id": "topic_5",
+        "label": "Tự ti về ngoại hình và bản thân",
+        "starter_message": "Mình luôn thấy bản thân kém cỏi và không bằng các bạn xung quanh.",
+        "ai_first_response": "Khi cứ mãi so sánh mình với người khác, hẳn em đã rất mệt mỏi và tự trách bản thân nhiều lắm. Điều gì khiến em nghĩ rằng mình chưa đủ tốt?"
+      },
+      {
+        "id": "topic_6",
+        "label": "Cảm xúc buồn bã, lo lắng, căng thẳng",
+        "starter_message": "Dạo này mình hay buồn vô cớ, mất ngủ và không có động lực làm gì cả.",
+        "ai_first_response": "Cảm ơn em đã dũng cảm gọi tên những cảm xúc đang đè nặng lên mình. Trạng thái trống rỗng và mệt mỏi này đã kéo dài với em bao lâu rồi? Nếu em muốn, mình có thể gợi ý cho em một bài trắc nghiệm nhỏ để em hiểu rõ hơn trạng thái của mình nhé."
+      },
+      {
+        "id": "topic_7",
+        "label": "Khó khăn trong giao tiếp và hòa nhập",
+        "starter_message": "Mình rất ngại bắt chuyện với người khác và luôn sợ bị đánh giá.",
+        "ai_first_response": "Nỗi sợ bị người khác phán xét thường khiến chúng ta thu mình lại để tự bảo vệ. Trong những tình huống giao tiếp nào thì em cảm thấy hồi hộp và căng thẳng nhất?"
+      }
+    ],
+    "emergency_fallback_response": {
+      "message": "Mình nghe thấy nỗi đau và sự bế tắc rất lớn mà em đang phải chịu đựng lúc này. Em không hề đơn độc và sự an toàn của em là điều quan trọng nhất. Vì đây là tình huống vượt quá khả năng hỗ trợ của một hệ thống tự động, em hãy kết nối ngay với những người có thể bảo vệ em lúc này nhé:",
+      "hotlines": [
+        {
+          "name": "Tổng đài Quốc gia Bảo vệ Trẻ em (Miễn phí 24/7)",
+          "phone": "111"
+        },
+        {
+          "name": "Phòng Tham vấn Tâm lý Học đường của Trường",
+          "action": "Đặt lịch khẩn cấp ngay"
+        },
+        {
+          "name": "Người thân / Thầy cô giáo mà em tin tưởng nhất",
+          "note": "Hãy nhắn tin hoặc gọi điện ngay cho họ"
+        }
+      ]
+    }
+  },
+  "psychological_assessments": [
+    {
+      "id": "assess_dass21",
+      "code": "DASS-21",
+      "title": "Thang đo Đánh giá Lo âu - Trầm cảm - Căng thẳng (DASS-21)",
+      "short_description": "Giúp học sinh tự nhận diện mức độ căng thẳng, lo âu và trầm cảm trong 1 tuần qua.",
+      "purpose": "Sàng lọc bước đầu trạng thái cảm xúc để có hướng điều chỉnh hoặc tìm kiếm sự trợ giúp kịp thời. Đây không phải là công cụ chẩn đoán bệnh lý y khoa.",
+      "target_audience": "Học sinh THCS & THPT",
+      "estimated_minutes": 5,
+      "question_count": 21,
+      "instructions": "Hãy đọc kỹ từng câu và chọn mức độ mô tả đúng nhất tình trạng của em trong SUỐT TUẦN QUA. Không có câu trả lời đúng hay sai.",
+      "options": [
+        {
+          "value": 0,
+          "label": "Không đúng với tôi chút nào cả"
+        },
+        {
+          "value": 1,
+          "label": "Đúng với tôi phần nào, hoặc thỉnh thoảng mới đúng"
+        },
+        {
+          "value": 2,
+          "label": "Đúng với tôi phần nhiều, hoặc phần lớn thời gian là đúng"
+        },
+        {
+          "value": 3,
+          "label": "Hoàn toàn đúng với tôi, hoặc hầu hết thời gian là đúng"
+        }
+      ],
+      "questions": [
+        {
+          "id": 1,
+          "category": "stress",
+          "text": "Tôi thấy khó mà thoải mái được."
+        },
+        {
+          "id": 2,
+          "category": "anxiety",
+          "text": "Tôi bị khô miệng."
+        },
+        {
+          "id": 3,
+          "category": "depression",
+          "text": "Tôi dường như chẳng có chút cảm xúc tích cực nào."
+        },
+        {
+          "id": 4,
+          "category": "anxiety",
+          "text": "Tôi bị rối loạn nhịp thở (thở gấp, khó thở dù chẳng làm việc gì nặng)."
+        },
+        {
+          "id": 5,
+          "category": "depression",
+          "text": "Tôi thấy khó bắt tay vào công việc."
+        },
+        {
+          "id": 6,
+          "category": "stress",
+          "text": "Tôi có xu hướng phản ứng thái quá với mọi tình huống."
+        },
+        {
+          "id": 7,
+          "category": "anxiety",
+          "text": "Tôi bị ra mồ hôi (chẳng hạn như mồ hôi tay...)."
+        },
+        {
+          "id": 8,
+          "category": "stress",
+          "text": "Tôi thấy mình đang suy nghĩ quá nhiều."
+        },
+        {
+          "id": 9,
+          "category": "anxiety",
+          "text": "Tôi lo lắng về những tình huống có thể khiến tôi hoảng sợ hoặc biến tôi thành trò cười."
+        },
+        {
+          "id": 10,
+          "category": "depression",
+          "text": "Tôi thấy mình chẳng có gì để mong đợi cả."
+        },
+        {
+          "id": 11,
+          "category": "stress",
+          "text": "Tôi thấy bản thân dễ bị kích động."
+        },
+        {
+          "id": 12,
+          "category": "stress",
+          "text": "Tôi thấy khó thư giãn được."
+        },
+        {
+          "id": 13,
+          "category": "depression",
+          "text": "Tôi cảm thấy chán nản, thất vọng."
+        },
+        {
+          "id": 14,
+          "category": "stress",
+          "text": "Tôi không chấp nhận được việc có cái gì đó xen vào cản trở việc tôi đang làm."
+        },
+        {
+          "id": 15,
+          "category": "anxiety",
+          "text": "Tôi thấy mình gần như hoảng loạn."
+        },
+        {
+          "id": 16,
+          "category": "depression",
+          "text": "Tôi không thấy hăng hái với bất kỳ việc gì nữa."
+        },
+        {
+          "id": 17,
+          "category": "depression",
+          "text": "Tôi cảm thấy mình chẳng đáng làm người."
+        },
+        {
+          "id": 18,
+          "category": "stress",
+          "text": "Tôi thấy mình khá dễ phật ý, tự ái."
+        },
+        {
+          "id": 19,
+          "category": "anxiety",
+          "text": "Tôi nghe thấy rõ tiếng nhịp tim dù chẳng làm việc gì cả."
+        },
+        {
+          "id": 20,
+          "category": "anxiety",
+          "text": "Tôi hay sợ vô cớ."
+        },
+        {
+          "id": 21,
+          "category": "depression",
+          "text": "Tôi thấy cuộc sống vô nghĩa."
+        }
+      ],
+      "scoring_logic": {
+        "note": "Tính tổng điểm từng nhóm (depression, anxiety, stress) sau đó NHÂN ĐÔI (x2) để đối chiếu bảng mức độ.",
+        "levels": [
+          {
+            "level": "normal",
+            "label": "Trạng thái cân bằng",
+            "criteria": "Trầm cảm: 0-9 | Lo âu: 0-7 | Stress: 0-14",
+            "summary": "Tâm lý của em hiện đang ở trạng thái tương đối ổn định. Em có khả năng tự điều chỉnh tốt trước các áp lực thường ngày.",
+            "recommendations": {
+              "article_slugs": [
+                "cach-can-bang-giua-hoc-tap-va-nghi-ngoi",
+                "cach-nhan-dien-va-goi-ten-cam-xuc"
+              ],
+              "chat_topic_id": "topic_1",
+              "suggest_counseling": false
+            }
+          },
+          {
+            "level": "mild_moderate",
+            "label": "Có dấu hiệu căng thẳng / lo âu nhẹ đến vừa",
+            "criteria": "Trầm cảm: 10-20 | Lo âu: 8-14 | Stress: 15-25",
+            "summary": "Em đang trải qua một số áp lực nhất định về mặt cảm xúc. Việc nhận diện sớm điều này là bước rất tốt để em chăm sóc lại tinh thần của mình.",
+            "recommendations": {
+              "article_slugs": [
+                "5-phuong-phap-thu-gian-khi-cang-thang",
+                "hoc-cach-chap-nhan-nhung-cam-xuc-tieu-cuc"
+              ],
+              "chat_topic_id": "topic_6",
+              "suggest_counseling": true,
+              "counseling_note": "Em có thể trò chuyện thêm với AI Boxchat hoặc đặt lịch gặp chuyên viên tâm lý trường để được lắng nghe nhé."
+            }
+          },
+          {
+            "level": "severe",
+            "label": "Mức độ căng thẳng / lo âu cao - Cần được đồng hành",
+            "criteria": "Trầm cảm: >= 21 | Lo âu: >= 15 | Stress: >= 26",
+            "summary": "Em đang phải gánh chịu những cảm xúc rất nặng nề trong thời gian qua. Em không cần phải tự mình vượt qua tất cả điều này một mình.",
+            "recommendations": {
+              "article_slugs": [
+                "nhung-dau-hieu-cho-thay-ban-can-duoc-ho-tro",
+                "khi-nao-nen-tim-den-chuyen-vien-tam-ly"
+              ],
+              "chat_topic_id": "topic_6",
+              "suggest_counseling": true,
+              "counseling_note": "Hệ thống khuyến khích em đặt lịch hẹn riêng tư với Chuyên viên Tham vấn Tâm lý của trường ngay tuần này."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "assess_school_stress",
+      "code": "ESS-10",
+      "title": "Thang đo Mức độ Áp lực Học đường (Rút gọn)",
+      "short_description": "Đánh giá mức độ ảnh hưởng của bài vở, thi cử và kỳ vọng điểm số đến tinh thần học sinh.",
+      "purpose": "Giúp học sinh nhận ra nguồn gây áp lực chính (từ bản thân, gia đình hay điểm số) để thiết lập mục tiêu học tập phù hợp.",
+      "target_audience": "Học sinh phổ thông",
+      "estimated_minutes": 3,
+      "question_count": 10,
+      "instructions": "Chọn mức độ đồng ý của em với các nhận định dưới đây trong 1 tháng gần đây.",
+      "options": [
+        {
+          "value": 1,
+          "label": "Hoàn toàn không đồng ý"
+        },
+        {
+          "value": 2,
+          "label": "Không đồng ý"
+        },
+        {
+          "value": 3,
+          "label": "Phân vân / Trung lập"
+        },
+        {
+          "value": 4,
+          "label": "Đồng ý"
+        },
+        {
+          "value": 5,
+          "label": "Hoàn toàn đồng ý"
+        }
+      ],
+      "questions": [
+        {
+          "id": 1,
+          "category": "workload",
+          "text": "Tôi cảm thấy khối lượng bài tập về nhà và bài kiểm tra quá nhiều."
+        },
+        {
+          "id": 2,
+          "category": "expectation",
+          "text": "Tôi lo sợ làm bố mẹ thất vọng nếu điểm số của mình không cao."
+        },
+        {
+          "id": 3,
+          "category": "self_pressure",
+          "text": "Tôi cảm thấy bản thân kém cỏi nếu không đạt được thành tích như bạn bè."
+        },
+        {
+          "id": 4,
+          "category": "exam_anxiety",
+          "text": "Mỗi khi sắp đến kỳ thi, tôi thường xuyên bị mất ngủ hoặc đau đầu, đau bụng."
+        },
+        {
+          "id": 5,
+          "category": "future",
+          "text": "Tôi rất hoang mang và lo lắng về việc chọn ngành, chọn trường sau này."
+        },
+        {
+          "id": 6,
+          "category": "workload",
+          "text": "Tôi không có đủ thời gian để nghỉ ngơi hay làm điều mình thích vì lịch học quá dày."
+        },
+        {
+          "id": 7,
+          "category": "expectation",
+          "text": "Bố mẹ thường xuyên so sánh kết quả học tập của tôi với người khác."
+        },
+        {
+          "id": 8,
+          "category": "concentration",
+          "text": "Tôi ngồi vào bàn học rất lâu nhưng đầu óc trống rỗng, không thể tập trung."
+        },
+        {
+          "id": 9,
+          "category": "emotion",
+          "text": "Tôi dễ cáu gắt với người thân mỗi khi bị hỏi về chuyện học hành."
+        },
+        {
+          "id": 10,
+          "category": "self_pressure",
+          "text": "Tôi cảm thấy việc đi học hiện tại giống như một gánh nặng hơn là niềm vui."
+        }
+      ],
+      "scoring_logic": {
+        "note": "Tổng điểm từ 10 đến 50.",
+        "levels": [
+          {
+            "level": "low",
+            "min_score": 10,
+            "max_score": 22,
+            "label": "Áp lực ở mức kiểm soát được",
+            "summary": "Em đang duy trì được nhịp độ học tập khá cân bằng và biết cách đối diện với các kỳ thi.",
+            "recommendations": {
+              "article_slugs": [
+                "ky-nang-quan-ly-thoi-gian",
+                "cach-can-bang-giua-hoc-tap-va-nghi-ngoi"
+              ],
+              "chat_topic_id": "topic_1",
+              "suggest_counseling": false
+            }
+          },
+          {
+            "level": "medium",
+            "min_score": 23,
+            "max_score": 36,
+            "label": "Áp lực học tập mức độ trung bình",
+            "summary": "Bài vở và những kỳ vọng đang bắt đầu làm em mệt mỏi. Em cần sắp xếp lại thời gian nghỉ ngơi và chia sẻ bớt kỳ vọng với gia đình.",
+            "recommendations": {
+              "article_slugs": [
+                "lam-sao-de-vuot-qua-ap-luc-thi-cu",
+                "ky-nang-quan-ly-thoi-gian"
+              ],
+              "chat_topic_id": "topic_1",
+              "suggest_counseling": true
+            }
+          },
+          {
+            "level": "high",
+            "min_score": 37,
+            "max_score": 50,
+            "label": "Quá tải & Kiệt sức học đường",
+            "summary": "Em đang chịu áp lực rất lớn từ việc học và sự kỳ vọng. Đừng ngần ngại tìm kiếm sự đồng hành từ chuyên viên tâm lý trường để tháo gỡ.",
+            "recommendations": {
+              "article_slugs": [
+                "lam-sao-de-vuot-qua-ap-luc-thi-cu",
+                "nhung-dau-hieu-cho-thay-ban-can-duoc-ho-tro"
+              ],
+              "chat_topic_id": "topic_1",
+              "suggest_counseling": true
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "knowledge_base": {
+    "categories": [
+      {
+        "id": "cat_1",
+        "slug": "hieu-ve-cam-xuc",
+        "name": "Hiểu về cảm xúc"
+      },
+      {
+        "id": "cat_2",
+        "slug": "quan-ly-cang-thang",
+        "name": "Quản lý căng thẳng"
+      },
+      {
+        "id": "cat_3",
+        "slug": "tinh-ban-va-moi-quan-he",
+        "name": "Tình bạn và các mối quan hệ"
+      },
+      {
+        "id": "cat_4",
+        "slug": "hieu-va-yeu-thuong-ban-than",
+        "name": "Hiểu và yêu thương bản thân"
+      },
+      {
+        "id": "cat_5",
+        "slug": "suc-khoe-tinh-than",
+        "name": "Sức khỏe tinh thần"
+      }
+    ],
+    "articles": [
+      {
+        "id": "art_01",
+        "category_id": "cat_1",
+        "slug": "cach-nhan-dien-va-goi-ten-cam-xuc",
+        "title": "Cách nhận diện và gọi tên cảm xúc: Bước đầu tiên để làm chủ tâm trạng",
+        "summary": "Nhiều khi chúng ta nói 'mình đang khó chịu', nhưng thực chất đằng sau đó là sự hụt hẫng, lo âu hay tủi thân. Học cách gọi tên đúng cảm xúc sẽ giúp nỗi buồn vơi đi một nửa.",
+        "read_time_minutes": 4,
+        "is_featured": true,
+        "status": "published",
+        "tags": [
+          "Cảm xúc",
+          "Tự nhận thức",
+          "Kỹ năng sống"
+        ],
+        "content_markdown": "### Vì sao gọi tên cảm xúc lại quan trọng?\nTrong tâm lý học, các nhà nghiên cứu chia cảm xúc thành 3 nhóm chính:\n- Cảm xúc dương tính: Vui vẻ, hân hoan, tự hào, thanh thản, hào hứng.\n- Cảm xúc âm tính: Buồn phiền, hốt hoảng, âu sầu, hụt hẫng, bất lực, bức bối, tủi phận, cô đơn.\n- Cảm xúc trung tính: Hồi hộp, băn khoăn, thấp thỏm, bâng khuâng.\n\n### Điều gì xảy ra khi chúng ta kìm nén?\nNhiều học sinh thường ngại nói ra cảm xúc thật mà chỉ kể lại sự kiện, hoặc tự trách mình vì 'không nên buồn'. Tuy nhiên, cảm xúc không có đúng hay sai, chúng chỉ là tín hiệu báo cho em biết nhu cầu bên trong mình đang cần được quan tâm.\n\n### Thực hành 3 bước gọi tên cảm xúc:\n1. Dừng lại 30 giây: Hít thở sâu khi thấy tim đập nhanh hoặc lồng ngực nặng trĩu.\n2. Đặt câu hỏi mở cho chính mình: 'Điều gì vừa xảy ra khiến mình phản ứng như vậy? Mình đang thấy tức giận, hay thực ra là đang sợ hãi và tổn thương?'\n3. Hoàn thành câu: 'Mình đang cảm thấy [Tên cảm xúc] khi [Sự việc] bởi vì [Điều mình mong muốn]'."
+      },
+      {
+        "id": "art_02",
+        "category_id": "cat_2",
+        "slug": "lam-sao-de-vuot-qua-ap-luc-thi-cu",
+        "title": "Làm sao để vượt qua áp lực thi cử và kỳ vọng điểm số?",
+        "summary": "Khi bài vở chất đống và ánh mắt kỳ vọng của gia đình đè nặng, làm thế nào để giữ một cái đầu lạnh và trái tim bình an?",
+        "read_time_minutes": 5,
+        "is_featured": true,
+        "status": "published",
+        "tags": [
+          "Áp lực học tập",
+          "Thi cử",
+          "Gia đình"
+        ],
+        "content_markdown": "### Nhận diện nguồn gốc của áp lực\nÁp lực thi cử thường đến từ hai phía: sự giám sát, kỳ vọng quá mức từ cha mẹ và sự tự ti, sợ thất bại của chính học sinh. Khi quá lo lắng, não bộ rơi vào trạng thái căng thẳng kéo dài khiến em ngồi vào bàn học hàng giờ nhưng không thể tập trung.\n\n### 3 cách giảm tải ngay lập tức:\n1. Chia nhỏ mục tiêu (Kỹ thuật thiết lập mục tiêu thực tế): Thay vì nghĩ 'Mình phải đỗ trường top', hãy đặt mục tiêu 'Hôm nay mình sẽ giải xong 5 bài tập dạng này'.\n2. Tìm kiếm cách lý giải thay thế: Một điểm số kém không có nghĩa là em kém cỏi; nó chỉ cho thấy phương pháp học ở phần kiến thức đó chưa phù hợp và cần điều chỉnh.\n3. Trao đổi thẳng thắn với cha mẹ: Hãy chọn lúc cả nhà thoải mái để chia sẻ về lịch học và sức chịu đựng của bản thân thay vì im lặng chịu đựng."
+      },
+      {
+        "id": "art_03",
+        "category_id": "cat_5",
+        "slug": "nhung-hieu-lam-thuong-gap-ve-tham-van-tam-ly",
+        "title": "Những hiểu lầm thường gặp về Tham vấn tâm lý học đường",
+        "summary": "Đến phòng tâm lý không có nghĩa là bạn bị 'bệnh tâm thần' hay yếu đuối. Hãy cùng giải mã sự thật về hoạt động tham vấn tại trường học.",
+        "read_time_minutes": 4,
+        "is_featured": false,
+        "status": "published",
+        "tags": [
+          "Tham vấn học đường",
+          "Bảo mật",
+          "Sức khỏe tinh thần"
+        ],
+        "content_markdown": "### Hiểu lầm 1: Chỉ người 'có bệnh' mới đi gặp chuyên viên tâm lý\nSự thật: Tham vấn tâm lý học đường dành cho tất cả học sinh đang phát triển bình thường nhưng gặp những vướng mắc trong học tập, tình bạn, gia đình hoặc định hướng tương lai.\n\n### Hiểu lầm 2: Chuyên viên tâm lý sẽ mách lại mọi chuyện với giáo viên và phụ huynh\nSự thật: Bảo mật thông tin là nguyên tắc sống còn trong tham vấn. Mọi chia sẻ của em đều được giữ kín tuyệt đối, trừ trường hợp khẩn cấp liên quan đến sự an toàn tính mạng của chính em hoặc người khác.\n\n### Hiểu lầm 3: Chuyên viên sẽ dạy bảo và bắt em phải làm theo lời họ\nSự thật: Nhà tham vấn không đứng ở vị thế thầy cô giáo để phê bình hay quyết định thay em. Họ đóng vai trò là người đồng hành, lắng nghe không phán xét để giúp em tự nhìn ra giải pháp của chính mình."
+      },
+      {
+        "id": "art_04",
+        "category_id": "cat_3",
+        "slug": "cach-giai-quyet-mau-thuan-voi-ban-be",
+        "title": "Cách giải quyết mâu thuẫn với bạn bè mà không làm tổn thương nhau",
+        "summary": "Hiểu lầm, giận dỗi hay bất đồng quan điểm là chuyện không thể tránh khỏi. Sử dụng thông điệp 'Tôi' sẽ giúp cuộc trò chuyện trở nên nhẹ nhàng hơn.",
+        "read_time_minutes": 3,
+        "is_featured": false,
+        "status": "published",
+        "tags": [
+          "Tình bạn",
+          "Giao tiếp",
+          "Mâu thuẫn"
+        ],
+        "content_markdown": "### Tránh câu hỏi buộc tội 'Tại sao cậu lại làm thế?'\nTrong giao tiếp tâm lý, câu hỏi bắt đầu bằng 'Tại sao' thường khiến đối phương cảm thấy bị chất vấn và lập tức bật chế độ phòng vệ, dẫn đến cãi vã.\n\n### Sử dụng công thức phản hồi không phán xét:\nThay vì nói 'Cậu thật ích kỷ khi không đợi tớ', hãy thử diễn đạt cảm xúc của mình:\n> 'Khi thấy cậu về trước mà không nhắn tin, tớ cảm thấy hơi hụt hẫng và lo lắng vì tớ rất trân trọng tình bạn của chúng mình.'\n\nCách nói này giúp bạn của em hiểu được cảm xúc thật mà không cảm thấy bị công kích."
+      },
+      {
+        "id": "art_05",
+        "category_id": "cat_4",
+        "slug": "ngung-so-sanh-ban-than-voi-nguoi-khac",
+        "title": "Ngừng so sánh bản thân với người khác: Mỗi người có một múi giờ riêng",
+        "summary": "Mạng xã hội và bảng điểm dễ khiến chúng ta rơi vào bẫy tự ti. Hãy học cách nhìn nhận lại giá trị độc bản của chính mình.",
+        "read_time_minutes": 4,
+        "is_featured": false,
+        "status": "published",
+        "tags": [
+          "Yêu bản thân",
+          "Tự ti",
+          "Lòng tự trọng"
+        ],
+        "content_markdown": "### Tại sao chúng ta hay tự ti?\nTrong tâm lý học, mỗi cá nhân đều tồn tại những 'điểm mù' khiến chúng ta thường phóng đại khuyết điểm của mình và xem nhẹ thế mạnh bản thân, trong khi lại chỉ nhìn thấy ánh hào quang bên ngoài của người khác.\n\n### Bài tập nhỏ giúp củng cố lòng tự trọng:\n- Liệt kê 3 điều em đã nỗ lực trong tuần qua (không nhất thiết phải là điểm số, có thể là việc em đã kiên nhẫn lắng nghe một người bạn hoặc tự hoàn thành một thói quen tốt).\n- Chấp nhận rằng con người là một chỉnh thể có cả ưu điểm lẫn hạn chế. Yêu thương bản thân là chấp nhận con người thật của mình ngay lúc này để từng bước hoàn thiện."
+      },
+      {
+        "id": "art_06",
+        "category_id": "cat_5",
+        "slug": "nhung-dau-hieu-cho-thay-ban-can-duoc-ho-tro",
+        "title": "Những dấu hiệu cho thấy tâm trí bạn đang lên tiếng cần được hỗ trợ",
+        "summary": "Đừng đợi đến khi kiệt sức mới chăm sóc bản thân. Nhận biết sớm các tín hiệu cảnh báo từ cơ thể và cảm xúc sẽ giúp bạn tìm được sự giúp đỡ kịp thời.",
+        "read_time_minutes": 4,
+        "is_featured": false,
+        "status": "published",
+        "tags": [
+          "Sức khỏe tinh thần",
+          "Chăm sóc bản thân"
+        ],
+        "content_markdown": "### Những tín hiệu không nên bỏ qua\n- Thay đổi giấc ngủ và ăn uống: Mất ngủ kéo dài, ngủ quá nhiều nhưng vẫn mệt, chán ăn hoặc ăn không kiểm soát.\n- Mất hứng thú: Những sở thích từng làm em vui (nghe nhạc, vẽ, chơi thể thao) nay trở nên nhạt nhẽo.\n- Thu mình lại: Ngại giao tiếp với bạn bè, dễ cáu gắt vô cớ với người thân.\n- Suy nghĩ tiêu cực kéo dài: Cảm thấy bản thân vô dụng, bế tắc hoặc không có lối thoát.\n\nNếu những dấu hiệu này kéo dài trên 2 tuần, hãy cho phép bản thân được chia sẻ với chuyên viên tham vấn tâm lý của trường."
+      }
+    ]
+  },
+  "counseling_system": {
+    "users_seed": [
+      {
+        "id": "usr_student_01",
+        "role": "STUDENT",
+        "full_name": "Nguyễn Minh Anh",
+        "anonymous_code": "HS-2026-089",
+        "class_name": "11A2",
+        "contact_info": "Zalo: 0912345678"
+      },
+      {
+        "id": "usr_counselor_01",
+        "role": "COUNSELOR",
+        "full_name": "ThS. Trần Thu Hà",
+        "title": "Chuyên viên Tham vấn Tâm lý Học đường",
+        "bio": "Chuyên sâu về tâm lý lứa tuổi vị thành niên, áp lực học tập và kỹ năng giao tiếp."
+      },
+      {
+        "id": "usr_teacher_01",
+        "role": "TEACHER",
+        "full_name": "Thầy Lê Hoàng Nam",
+        "class_in_charge": "11A2"
+      },
+      {
+        "id": "usr_admin_01",
+        "role": "PRINCIPAL",
+        "full_name": "Ban Giám Hiệu Nhà Trường",
+        "permissions": [
+          "VIEW_AGGREGATED_STATS_ONLY"
+        ]
+      }
+    ],
+    "appointment_topics": [
+      "Áp lực học tập",
+      "Khó khăn trong quan hệ bạn bè",
+      "Mâu thuẫn gia đình",
+      "Khó khăn về cảm xúc",
+      "Tự ti, thiếu tự tin",
+      "Vấn đề khác"
+    ],
+    "available_time_slots": [
+      "08:30 - 09:20",
+      "09:30 - 10:20",
+      "14:00 - 14:50",
+      "15:00 - 15:50",
+      "16:00 - 16:50"
+    ],
+    "appointment_statuses": [
+      "PENDING",
+      "CONFIRMED",
+      "COMPLETED",
+      "CANCELLED"
+    ],
+    "sample_appointments": [
+      {
+        "id": "apt_1001",
+        "booking_code": "TV-8492",
+        "student_id": "usr_student_01",
+        "student_display_name": "Nguyễn Minh Anh (hoặc Ẩn danh: Mây Trắng)",
+        "class_name": "11A2",
+        "contact_method": "Gặp trực tiếp tại Phòng Tham vấn (Tầng 2 khu B)",
+        "topic": "Áp lực học tập",
+        "preferred_date": "2026-12-09",
+        "preferred_slot": "14:00 - 14:50",
+        "student_note": "Em cảm thấy rất áp lực trước kỳ thi cuối kỳ và hay mất ngủ, muốn trao đổi riêng với cô ạ.",
+        "status": "CONFIRMED",
+        "counselor_private_note": "Ca tham vấn đầu tiên (50 phút). Cần tạo không gian an toàn, áp dụng kỹ năng lắng nghe tích cực và phản hồi cảm xúc. Đã giải thích quy tắc bảo mật."
+      },
+      {
+        "id": "apt_1002",
+        "booking_code": "TV-8495",
+        "student_id": null,
+        "student_display_name": "Ẩn danh (HS-2026-114)",
+        "class_name": "Khối 10",
+        "contact_method": "Zalo: 0987654321",
+        "topic": "Mâu thuẫn gia đình",
+        "preferred_date": "2026-12-10",
+        "preferred_slot": "15:00 - 15:50",
+        "student_note": "Em và bố mẹ đang bất đồng quan điểm chọn khối thi.",
+        "status": "PENDING",
+        "counselor_private_note": ""
+      }
+    ]
+  }
+}
