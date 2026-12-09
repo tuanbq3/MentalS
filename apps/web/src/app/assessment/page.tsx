@@ -1,13 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
   Calendar,
-  Clock,
   MessageCircleHeart,
 } from 'lucide-react';
 import {
@@ -20,53 +19,171 @@ import {
 } from 'recharts';
 import { SiteHeader } from '@/components/SiteHeader';
 import { Badge, Button, Card, Progress } from '@/components/ui';
-import { MOCK_ASSESSMENTS, MockAssessment } from '@/data/mockData';
+import { apiFetch } from '@/lib/api-client';
+import { useAuthStore } from '@/lib/auth-store';
+
+interface ApiAssessment {
+  id: string;
+  code: string;
+  title: string;
+  description: string;
+  versions: Array<{
+    id: string;
+    versionNumber: number;
+    instructions: string;
+  }>;
+}
+
+interface SessionQuestion {
+  id: string;
+  prompt: string;
+  options: Array<{ id: string; label: string; orderIndex: number }>;
+}
+
+interface StartSessionResponse {
+  sessionId: string;
+  instructions: string;
+  questions: SessionQuestion[];
+}
+
+interface SubmitResult {
+  sessionId: string;
+  totalScore: number;
+  highRiskFlag: boolean;
+  recommendation: string;
+  disclaimer: string;
+}
 
 export default function AssessmentPage() {
-  const [activeTest, setActiveTest] = useState<MockAssessment | null>(null);
+  const user = useAuthStore((s) => s.user);
+  const [assessments, setAssessments] = useState<ApiAssessment[]>([]);
+  const [activeTitle, setActiveTitle] = useState('');
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [questions, setQuestions] = useState<SessionQuestion[]>([]);
   const [stepIndex, setStepIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, number>>({});
-  const [submitted, setSubmitted] = useState(false);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [result, setResult] = useState<SubmitResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
-  function startTest(test: MockAssessment) {
-    setActiveTest(test);
-    setStepIndex(0);
-    setAnswers({});
-    setSubmitted(false);
+  useEffect(() => {
+    if (!user) return;
+    apiFetch<ApiAssessment[]>('/assessments')
+      .then((data) => {
+        setAssessments(data);
+        setError(null);
+      })
+      .catch((err) =>
+        setError(err instanceof Error ? err.message : 'Không thể tải thang đo'),
+      );
+  }, [user]);
+
+  async function startTest(item: ApiAssessment) {
+    const version = item.versions[0];
+    if (!version) {
+      setError('Thang đo này chưa có phiên bản được xuất bản.');
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await apiFetch<StartSessionResponse>('/assessments/sessions', {
+        method: 'POST',
+        body: JSON.stringify({ versionId: version.id }),
+      });
+      setActiveTitle(item.title);
+      setSessionId(res.sessionId);
+      setQuestions(res.questions);
+      setStepIndex(0);
+      setAnswers({});
+      setResult(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Không thể bắt đầu bài làm');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function submitTest() {
+    if (!sessionId) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const payload = {
+        answers: Object.entries(answers).map(([questionId, optionId]) => ({
+          questionId,
+          optionId,
+        })),
+      };
+      const res = await apiFetch<SubmitResult>(
+        `/assessments/sessions/${sessionId}/submit`,
+        {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        },
+      );
+      setResult(res);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Không thể nộp bài');
+    } finally {
+      setLoading(false);
+    }
   }
 
   function resetAll() {
-    setActiveTest(null);
+    setSessionId(null);
+    setQuestions([]);
     setStepIndex(0);
     setAnswers({});
-    setSubmitted(false);
+    setResult(null);
+    setError(null);
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-[#FAF9F6]">
+        <SiteHeader />
+        <main className="mx-auto max-w-2xl p-8 text-center">
+          <p className="text-sm text-[#64748B]">
+            Vui lòng đăng nhập để thực hiện thang đo tâm lý của trường.
+          </p>
+          <Link
+            href="/login"
+            className="mt-4 inline-block rounded-xl bg-[#52796F] px-5 py-2.5 text-sm font-medium text-white"
+          >
+            Đăng nhập
+          </Link>
+        </main>
+      </div>
+    );
   }
 
   // Results Screen
-  if (activeTest && submitted) {
-    const totalScore = Object.values(answers).reduce((sum, v) => sum + v, 0);
-    const maxScore = activeTest.questions.length * 3;
+  if (result) {
+    const maxScore = Math.max(questions.length * 3, 10);
     const chartData = [
-      { name: 'Điểm của bạn', value: totalScore },
+      { name: 'Điểm của bạn', value: result.totalScore },
       { name: 'Ngưỡng tham khảo', value: Math.round(maxScore * 0.6) },
     ];
-
-    const isElevated = totalScore >= Math.round(maxScore * 0.5);
 
     return (
       <div className="min-h-screen bg-[#FAF9F6]">
         <SiteHeader />
         <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
           <Card className="p-8">
-            <Badge>{activeTest.title}</Badge>
+            <Badge>{activeTitle}</Badge>
             <h1 className="mt-3 text-2xl font-bold text-[#1E293B]">
               Cảm ơn bạn đã lắng nghe cảm xúc của chính mình
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-[#64748B]">
-              {isElevated
-                ? 'Kết quả cho thấy gần đây bạn đang mang khá nhiều áp lực. Điều này hoàn toàn bình thường—hãy cho phép bản thân được nghỉ ngơi và kết nối với người hỗ trợ.'
-                : 'Nhịp cảm xúc của bạn hiện tại tương đối cân bằng. Hãy tiếp tục duy trì các thói quen chăm sóc bản thân nhé.'}
+              {result.recommendation}
             </p>
+
+            {result.highRiskFlag && (
+              <p className="mt-3 rounded-xl bg-[#F6BD60]/30 px-4 py-3 text-xs font-semibold text-[#1E293B]">
+                Ưu tiên an toàn: Hệ thống ghi nhận bạn có dấu hiệu cần hỗ trợ sớm. Hãy liên hệ chuyên viên tâm lý trường hoặc người lớn đáng tin cậy nhé.
+              </p>
+            )}
 
             <div className="mt-6 h-52 w-full rounded-xl bg-[#FAF9F6] p-4">
               <ResponsiveContainer width="100%" height="100%">
@@ -79,9 +196,7 @@ export default function AssessmentPage() {
               </ResponsiveContainer>
             </div>
 
-            <p className="mt-3 text-xs text-[#64748B]">
-              * Lưu ý: Kết quả chỉ mang tính tham khảo sàng lọc ban đầu, không phải chẩn đoán y khoa.
-            </p>
+            <p className="mt-3 text-xs text-[#64748B]">* {result.disclaimer}</p>
           </Card>
 
           <h2 className="mt-8 text-lg font-semibold text-[#1E293B]">
@@ -128,11 +243,11 @@ export default function AssessmentPage() {
   }
 
   // Focus Mode
-  if (activeTest) {
-    const question = activeTest.questions[stepIndex];
-    const progress = Math.round(((stepIndex + 1) / activeTest.questions.length) * 100);
-    const selectedScore = answers[question.id];
-    const isLast = stepIndex === activeTest.questions.length - 1;
+  if (sessionId && questions.length > 0) {
+    const question = questions[stepIndex];
+    const progress = Math.round(((stepIndex + 1) / questions.length) * 100);
+    const selectedOptionId = answers[question.id];
+    const isLast = stepIndex === questions.length - 1;
 
     return (
       <div className="min-h-screen bg-[#FAF9F6]">
@@ -140,12 +255,16 @@ export default function AssessmentPage() {
           <div className="mb-6">
             <div className="mb-2 flex items-center justify-between text-xs font-medium text-[#64748B]">
               <span>
-                Câu {stepIndex + 1} / {activeTest.questions.length}
+                Câu {stepIndex + 1} / {questions.length}
               </span>
               <span>{progress}%</span>
             </div>
             <Progress value={progress} />
           </div>
+
+          {error && (
+            <p className="mb-4 rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-700">{error}</p>
+          )}
 
           <Card className="p-8">
             <h1 className="text-xl font-semibold leading-relaxed text-[#1E293B]">
@@ -154,13 +273,13 @@ export default function AssessmentPage() {
 
             <div className="mt-6 space-y-3">
               {question.options.map((opt) => {
-                const selected = selectedScore === opt.score;
+                const selected = selectedOptionId === opt.id;
                 return (
                   <button
                     key={opt.id}
                     type="button"
                     onClick={() =>
-                      setAnswers((prev) => ({ ...prev, [question.id]: opt.score }))
+                      setAnswers((prev) => ({ ...prev, [question.id]: opt.id }))
                     }
                     className={`flex w-full items-center justify-between rounded-xl border p-4 text-left text-sm font-medium transition ${
                       selected
@@ -190,10 +309,10 @@ export default function AssessmentPage() {
                 Quay lại
               </Button>
               <Button
-                disabled={selectedScore === undefined}
-                onClick={() => (isLast ? setSubmitted(true) : setStepIndex(stepIndex + 1))}
+                disabled={!selectedOptionId || loading}
+                onClick={() => (isLast ? submitTest() : setStepIndex(stepIndex + 1))}
               >
-                {isLast ? 'Xem kết quả' : 'Tiếp theo'}
+                {isLast ? (loading ? 'Đang chấm điểm...' : 'Xem kết quả') : 'Tiếp theo'}
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </div>
@@ -215,32 +334,40 @@ export default function AssessmentPage() {
           </p>
         </div>
 
+        {error && (
+          <p className="mt-4 rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-700">{error}</p>
+        )}
+
         <div className="mt-8 grid gap-6 md:grid-cols-2">
-          {MOCK_ASSESSMENTS.map((test) => (
-            <Card key={test.id} className="flex flex-col justify-between p-6">
+          {assessments.map((item) => (
+            <Card key={item.id} className="flex flex-col justify-between p-6">
               <div>
-                <div className="flex items-center gap-2 text-xs text-[#64748B]">
-                  <Badge>{test.questionCount} câu hỏi</Badge>
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="h-3.5 w-3.5" />
-                    {test.duration}
-                  </span>
-                </div>
+                <Badge>{item.code}</Badge>
                 <h2 className="mt-4 text-lg font-semibold text-[#1E293B]">
-                  {test.title}
+                  {item.title}
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-[#64748B]">
-                  {test.description}
+                  {item.description}
                 </p>
               </div>
               <div className="mt-6">
-                <Button onClick={() => startTest(test)} className="w-full">
+                <Button
+                  onClick={() => startTest(item)}
+                  disabled={loading}
+                  className="w-full"
+                >
                   Bắt đầu làm bài
                 </Button>
               </div>
             </Card>
           ))}
         </div>
+
+        {assessments.length === 0 && !error && (
+          <p className="mt-6 text-sm text-[#64748B]">
+            Chưa có thang đo nào đang được bật trong hệ thống.
+          </p>
+        )}
       </main>
     </div>
   );

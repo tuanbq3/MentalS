@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Role } from '@prisma/client';
 import {
@@ -9,7 +9,12 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { AssessmentService } from './assessment.service';
-import { StartAssessmentDto, SubmitAssessmentDto } from './dto/assessment.dto';
+import {
+  CreateAssessmentDto,
+  StartAssessmentDto,
+  SubmitAssessmentDto,
+  UpdateAssessmentDto,
+} from './dto/assessment.dto';
 
 @ApiTags('assessment')
 @ApiBearerAuth()
@@ -40,5 +45,30 @@ export class AssessmentController {
     @Body() dto: SubmitAssessmentDto,
   ) {
     return this.assessmentService.submitSession(user, id, dto);
+  }
+
+  @Roles(Role.ADMIN)
+  @Get('admin')
+  listAllForAdmin(@CurrentUser() user: AuthUser) {
+    return this.assessmentService.listAllForAdmin(user);
+  }
+
+  @Roles(Role.ADMIN)
+  @Post('admin')
+  createDefinition(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: CreateAssessmentDto,
+  ) {
+    return this.assessmentService.createDefinition(user, dto);
+  }
+
+  @Roles(Role.ADMIN)
+  @Patch('admin/:id')
+  updateDefinition(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: UpdateAssessmentDto,
+  ) {
+    return this.assessmentService.updateDefinition(user, id, dto);
   }
 }

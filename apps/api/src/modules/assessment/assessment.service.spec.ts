@@ -3,6 +3,7 @@ import { Role, SafetyState } from '@prisma/client';
 import { AssessmentService } from './assessment.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { SafetyService } from '../safety/safety.service';
+import { AuditService } from '../audit/audit.service';
 
 describe('AssessmentService', () => {
   let service: AssessmentService;
@@ -25,6 +26,7 @@ describe('AssessmentService', () => {
     service = new AssessmentService(
       prisma as unknown as PrismaService,
       safetyService as unknown as SafetyService,
+      { log: jest.fn() } as unknown as AuditService,
     );
   });
 

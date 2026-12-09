@@ -1,19 +1,27 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { SafetyState } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
+import { AuditService } from '../audit/audit.service';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
 import { SafetyService } from '../safety/safety.service';
-import { StartAssessmentDto, SubmitAssessmentDto } from './dto/assessment.dto';
+import {
+  CreateAssessmentDto,
+  StartAssessmentDto,
+  SubmitAssessmentDto,
+  UpdateAssessmentDto,
+} from './dto/assessment.dto';
 
 @Injectable()
 export class AssessmentService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly safetyService: SafetyService,
+    private readonly auditService: AuditService,
   ) {}
 
   async listAvailable(user: AuthUser) {
@@ -183,5 +191,87 @@ export class AssessmentService {
       disclaimer:
         'Kết quả này chỉ mang tính tham khảo sàng lọc ban đầu, không phải chẩn đoán y khoa.',
     };
+  }
+
+  async listAllForAdmin(user: AuthUser) {
+    return this.prisma.assessmentDefinition.findMany({
+      where: { schoolId: user.schoolId },
+      orderBy: { createdAt: 'desc' },
+      include: {
+        versions: {
+          orderBy: { versionNumber: 'desc' },
+          take: 1,
+          select: {
+            id: true,
+            versionNumber: true,
+            isPublished: true,
+            _count: { select: { questions: true, sessions: true } },
+          },
+        },
+      },
+    });
+  }
+
+  async createDefinition(user: AuthUser, dto: CreateAssessmentDto) {
+    const existing = await this.prisma.assessmentDefinition.findUnique({
+      where: { schoolId_code: { schoolId: user.schoolId, code: dto.code } },
+    });
+    if (existing) {
+      throw new ConflictException('Assessment code already exists in this school');
+    }
+
+    const created = await this.prisma.assessmentDefinition.create({
+      data: {
+        schoolId: user.schoolId,
+        code: dto.code,
+        title: dto.title,
+        description: dto.description,
+        isActive: true,
+        versions: {
+          create: {
+            versionNumber: 1,
+            language: 'vi',
+            instructions: dto.instructions ?? 'Chọn đáp án phù hợp nhất với bạn.',
+            isPublished: true,
+          },
+        },
+      },
+    });
+
+    await this.auditService.log({
+      schoolId: user.schoolId,
+      actorId: user.userId,
+      action: 'ASSESSMENT_CREATED',
+      targetType: 'AssessmentDefinition',
+      targetId: created.id,
+      metadata: { code: created.code },
+    });
+
+    return created;
+  }
+
+  async updateDefinition(user: AuthUser, id: string, dto: UpdateAssessmentDto) {
+    const existing = await this.prisma.assessmentDefinition.findFirst({
+      where: { id, schoolId: user.schoolId },
+    });
+    if (!existing) {
+      throw new NotFoundException('Assessment not found');
+    }
+
+    const updated = await this.prisma.assessmentDefinition.update({
+      where: { id: existing.id },
+      data: dto,
+    });
+
+    await this.auditService.log({
+      schoolId: user.schoolId,
+      actorId: user.userId,
+      action: 'ASSESSMENT_UPDATED',
+      targetType: 'AssessmentDefinition',
+      targetId: updated.id,
+      metadata: { isActive: updated.isActive },
+    });
+
+    return updated;
   }
 }

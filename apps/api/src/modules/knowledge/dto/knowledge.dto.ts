@@ -1,13 +1,24 @@
-import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 
 export class CreateKnowledgeArticleDto {
   @IsString()
   @IsNotEmpty()
+  @MinLength(5)
   @MaxLength(200)
   title!: string;
 
   @IsString()
   @IsNotEmpty()
+  @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
+    message: 'Slug chỉ gồm chữ thường, số và dấu gạch ngang (-)',
+  })
   @MaxLength(120)
   slug!: string;
 
@@ -18,11 +29,13 @@ export class CreateKnowledgeArticleDto {
 
   @IsString()
   @IsNotEmpty()
+  @MinLength(10)
   @MaxLength(500)
   summary!: string;
 
   @IsString()
   @IsNotEmpty()
+  @MinLength(20)
   content!: string;
 
   @IsOptional()

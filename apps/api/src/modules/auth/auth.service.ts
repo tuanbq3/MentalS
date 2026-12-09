@@ -14,9 +14,11 @@ import { AuditService } from '../audit/audit.service';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
 import {
   ChangeRoleDto,
+  ChangeStatusDto,
   LoginDto,
   ProvisionUserDto,
   RefreshDto,
+  RegisterDto,
 } from './dto/auth.dto';
 
 export interface AuthTokensResponse {
@@ -115,6 +117,41 @@ export class AuthService {
     }
 
     return this.issueTokens(user);
+  }
+
+  async register(dto: RegisterDto): Promise<AuthTokensResponse> {
+    const school = await this.prisma.school.findUnique({
+      where: { code: dto.schoolCode },
+    });
+    if (!school || school.status !== 'ACTIVE') {
+      throw new NotFoundException('School not found');
+    }
+
+    const existing = await this.prisma.user.findUnique({
+      where: {
+        schoolId_username: {
+          schoolId: school.id,
+          username: dto.username,
+        },
+      },
+    });
+    if (existing) {
+      throw new ConflictException('Username already exists in this school');
+    }
+
+    const passwordHash = await argon2.hash(dto.password);
+    const created = await this.prisma.user.create({
+      data: {
+        schoolId: school.id,
+        username: dto.username,
+        displayName: dto.displayName,
+        passwordHash,
+        role: Role.STUDENT,
+        gradeClass: dto.gradeClass,
+      },
+    });
+
+    return this.issueTokens(created);
   }
 
   async refresh(dto: RefreshDto): Promise<AuthTokensResponse> {
@@ -254,6 +291,69 @@ export class AuthService {
       metadata: {
         previousRole: target.role,
         newRole: dto.role,
+      },
+    });
+
+    return updated;
+  }
+
+  listUsers(actor: AuthUser) {
+    return this.prisma.user.findMany({
+      where: { schoolId: actor.schoolId },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        username: true,
+        displayName: true,
+        role: true,
+        gradeClass: true,
+        status: true,
+        createdAt: true,
+      },
+    });
+  }
+
+  async changeUserStatus(
+    actor: AuthUser,
+    targetUserId: string,
+    dto: ChangeStatusDto,
+  ) {
+    const target = await this.prisma.user.findFirst({
+      where: { id: targetUserId, schoolId: actor.schoolId },
+    });
+    if (!target) {
+      throw new NotFoundException('User not found');
+    }
+
+    const updated = await this.prisma.user.update({
+      where: { id: target.id },
+      data: { status: dto.status },
+      select: {
+        id: true,
+        username: true,
+        displayName: true,
+        role: true,
+        status: true,
+      },
+    });
+
+    if (dto.status === UserStatus.SUSPENDED) {
+      await this.prisma.refreshToken.updateMany({
+        where: { userId: target.id, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+    }
+
+    await this.auditService.log({
+      schoolId: actor.schoolId,
+      actorId: actor.userId,
+      action: 'USER_STATUS_CHANGED',
+      targetType: 'User',
+      targetId: target.id,
+      reason: dto.reason,
+      metadata: {
+        previousStatus: target.status,
+        newStatus: dto.status,
       },
     });
 

@@ -107,6 +107,18 @@ export class AppointmentService {
     });
   }
 
+  listAllForAdmin(user: AuthUser) {
+    return this.prisma.appointment.findMany({
+      where: { schoolId: user.schoolId },
+      orderBy: { createdAt: 'desc' },
+      include: {
+        availability: true,
+        counselor: { select: { id: true, displayName: true } },
+        student: { select: { id: true, displayName: true } },
+      },
+    });
+  }
+
   listMine(user: AuthUser) {
     return this.prisma.appointment.findMany({
       where: {
@@ -135,7 +147,9 @@ export class AppointmentService {
         schoolId: user.schoolId,
         ...(user.role === Role.STUDENT
           ? { studentId: user.userId }
-          : { counselorId: user.userId }),
+          : user.role === Role.ADMIN
+            ? {}
+            : { counselorId: user.userId }),
       },
     });
 

@@ -19,9 +19,11 @@ import { RolesGuard } from '../../common/guards/roles.guard';
 import { AuthService } from './auth.service';
 import {
   ChangeRoleDto,
+  ChangeStatusDto,
   LoginDto,
   ProvisionUserDto,
   RefreshDto,
+  RegisterDto,
 } from './dto/auth.dto';
 
 @ApiTags('auth')
@@ -32,6 +34,11 @@ export class AuthController {
   @Post('login')
   login(@Body() dto: LoginDto) {
     return this.authService.login(dto);
+  }
+
+  @Post('register')
+  register(@Body() dto: RegisterDto) {
+    return this.authService.register(dto);
   }
 
   @Post('refresh')
@@ -59,6 +66,14 @@ export class AuthController {
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
+  @Get('users')
+  listUsers(@CurrentUser() actor: AuthUser) {
+    return this.authService.listUsers(actor);
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
   @Post('users')
   provisionUser(
     @CurrentUser() actor: AuthUser,
@@ -77,5 +92,17 @@ export class AuthController {
     @Body() dto: ChangeRoleDto,
   ) {
     return this.authService.changeUserRole(actor, id, dto);
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  @Patch('users/:id/status')
+  changeStatus(
+    @CurrentUser() actor: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: ChangeStatusDto,
+  ) {
+    return this.authService.changeUserStatus(actor, id, dto);
   }
 }

@@ -53,13 +53,19 @@ export class AppointmentController {
     return this.appointmentService.bookAppointment(user, dto);
   }
 
+  @Roles(Role.ADMIN, Role.COUNSELOR)
+  @Get('admin')
+  listAllForAdmin(@CurrentUser() user: AuthUser) {
+    return this.appointmentService.listAllForAdmin(user);
+  }
+
   @Roles(Role.STUDENT, Role.COUNSELOR)
   @Get('mine')
   listMine(@CurrentUser() user: AuthUser) {
     return this.appointmentService.listMine(user);
   }
 
-  @Roles(Role.STUDENT, Role.COUNSELOR)
+  @Roles(Role.STUDENT, Role.COUNSELOR, Role.ADMIN)
   @Patch(':id/status')
   updateStatus(
     @CurrentUser() user: AuthUser,

@@ -53,30 +53,18 @@ export default function ChatPage() {
     setLoading(true);
 
     try {
-      if (user) {
-        const res = await apiFetch<ChatResponse>('/chat/message', {
-          method: 'POST',
-          body: JSON.stringify({
-            message: trimmed,
-            history: nextMessages.slice(-10).map((m) => ({ role: m.role, content: m.content })),
-          }),
-        });
-        setMessages([
-          ...nextMessages,
-          { role: 'assistant', content: res.message, safetyState: res.safetyState },
-        ]);
-      } else {
-        await new Promise((r) => setTimeout(r, 650));
-        setMessages([
-          ...nextMessages,
-          {
-            role: 'assistant',
-            content:
-              'Cảm ơn bạn đã tin tưởng chia sẻ. Mình đang lắng nghe bạn đây—hãy kể thêm một chút về điều khiến bạn thấy nặng lòng nhé.',
-            safetyState: 'NORMAL',
-          },
-        ]);
-      }
+      const endpoint = user ? '/chat/message' : '/chat/anonymous';
+      const res = await apiFetch<ChatResponse>(endpoint, {
+        method: 'POST',
+        body: JSON.stringify({
+          message: trimmed,
+          history: nextMessages.slice(-10).map((m) => ({ role: m.role, content: m.content })),
+        }),
+      });
+      setMessages([
+        ...nextMessages,
+        { role: 'assistant', content: res.message, safetyState: res.safetyState },
+      ]);
     } catch {
       setMessages([
         ...nextMessages,

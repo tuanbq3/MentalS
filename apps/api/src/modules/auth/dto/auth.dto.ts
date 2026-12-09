@@ -50,3 +50,36 @@ export class ChangeRoleDto {
   @IsString()
   reason?: string;
 }
+
+export class RegisterDto {
+  @IsString()
+  @IsNotEmpty()
+  schoolCode!: string;
+
+  @IsString()
+  @IsNotEmpty()
+  username!: string;
+
+  @IsString()
+  @IsNotEmpty()
+  displayName!: string;
+
+  @IsString()
+  @MinLength(8)
+  password!: string;
+
+  @IsOptional()
+  @IsString()
+  gradeClass?: string;
+}
+
+import { UserStatus } from '@prisma/client';
+
+export class ChangeStatusDto {
+  @IsEnum(UserStatus)
+  status!: UserStatus;
+
+  @IsOptional()
+  @IsString()
+  reason?: string;
+}

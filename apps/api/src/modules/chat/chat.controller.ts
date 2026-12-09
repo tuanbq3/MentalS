@@ -9,12 +9,17 @@ import { ChatService } from './chat.service';
 import { ChatRequestDto } from './dto/chat.dto';
 
 @ApiTags('chat')
-@ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
 @Controller('chat')
 export class ChatController {
-  constructor(private readonly chatService: ChatService) {}
+  constructor(private readonly chatService: ChatService) { }
 
+  @Post('anonymous')
+  sendAnonymousMessage(@Body() dto: ChatRequestDto) {
+    return this.chatService.sendAnonymousMessage(dto);
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
   @Post('message')
   sendMessage(@CurrentUser() user: AuthUser, @Body() dto: ChatRequestDto) {
     return this.chatService.sendMessage(user, dto);
