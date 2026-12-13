@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Put, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Role } from '@prisma/client';
 import {
@@ -11,6 +11,7 @@ import { RolesGuard } from '../../common/guards/roles.guard';
 import { AssessmentService } from './assessment.service';
 import {
   CreateAssessmentDto,
+  ReplaceQuestionsDto,
   StartAssessmentDto,
   SubmitAssessmentDto,
   UpdateAssessmentDto,
@@ -70,5 +71,21 @@ export class AssessmentController {
     @Body() dto: UpdateAssessmentDto,
   ) {
     return this.assessmentService.updateDefinition(user, id, dto);
+  }
+
+  @Roles(Role.ADMIN)
+  @Get('admin/:id/questions')
+  getAdminQuestions(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    return this.assessmentService.getAdminQuestions(user, id);
+  }
+
+  @Roles(Role.ADMIN)
+  @Put('admin/:id/questions')
+  replaceQuestions(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: ReplaceQuestionsDto,
+  ) {
+    return this.assessmentService.replaceQuestions(user, id, dto);
   }
 }

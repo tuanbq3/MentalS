@@ -90,3 +90,11 @@ npm.cmd run dev:web
 npm.cmd run typecheck
 npm.cmd run test:api
 ```
+
+---
+
+## 6. Import dữ liệu RAG từ 6 file PDF (`backup_pdf_chunks.sql`)
+Sau khi đã có schema (từ `prisma:migrate` hoặc `backup_mentals.sql`), chạy lệnh sau để nạp sẵn 1,429 đoạn kiến thức PDF vào bảng `DocumentChunk` mà không cần chạy lại `ingest-pdfs.ts`:
+```powershell
+psql -h localhost -p 5432 -U postgres -d mentals -f apps\api\prisma\backup_pdf_chunks.sql
+```

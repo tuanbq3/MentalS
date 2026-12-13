@@ -48,3 +48,20 @@ export interface ChatResponseDto {
   knowledgeReferences: KnowledgeReference[];
   nextStep: NextStepAction;
 }
+
+export class CreateChatExampleDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(1000)
+  userPrompt!: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(3000)
+  expectedResponse!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  category?: string;
+}

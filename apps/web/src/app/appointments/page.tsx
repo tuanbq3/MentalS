@@ -97,21 +97,37 @@ export default function AppointmentsPage() {
               </div>
 
               <div className="mt-6">
-                <label className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
-                  Khung giờ trống
-                </label>
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+                    Khung giờ
+                  </label>
+                  <div className="flex items-center gap-3 text-[11px] text-[#64748B]">
+                    <span className="inline-flex items-center gap-1">
+                      <span className="h-2.5 w-2.5 rounded-full border border-[#52796F] bg-white" />
+                      Trống
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
+                      Đã có lịch
+                    </span>
+                  </div>
+                </div>
                 <div className="mt-2.5 grid grid-cols-3 gap-2">
                   {MOCK_TIME_SLOTS.map((slot) => {
-                    const active = selectedSlot === slot;
+                    const isBusy = selectedDay === '08/12' && slot === '10:30';
+                    const active = selectedSlot === slot && !isBusy;
                     return (
                       <button
                         key={slot}
                         type="button"
+                        disabled={isBusy}
                         onClick={() => setSelectedSlot(slot)}
                         className={`rounded-xl border py-2 text-sm font-medium transition ${
-                          active
-                            ? 'border-[#52796F] bg-[#A4C3B2]/25 text-[#52796F]'
-                            : 'border-[#E2E8F0] bg-white text-[#1E293B] hover:border-[#A4C3B2]'
+                          isBusy
+                            ? 'cursor-not-allowed border-slate-200 bg-slate-200/70 text-slate-400 line-through opacity-60'
+                            : active
+                              ? 'border-[#52796F] bg-[#A4C3B2]/25 text-[#52796F]'
+                              : 'border-[#E2E8F0] bg-white text-[#1E293B] hover:border-[#A4C3B2]'
                         }`}
                       >
                         {slot}

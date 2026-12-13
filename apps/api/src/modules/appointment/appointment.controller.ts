@@ -59,6 +59,21 @@ export class AppointmentController {
     return this.appointmentService.listAllForAdmin(user);
   }
 
+  @Roles(Role.ADMIN, Role.COUNSELOR)
+  @Post('manual-block')
+  manualBlockSlot(
+    @CurrentUser() user: AuthUser,
+    @Body() body: { startAt: string; endAt: string; notes?: string },
+  ) {
+    return this.appointmentService.manualBlockSlot(user, body);
+  }
+
+  @Roles(Role.ADMIN, Role.COUNSELOR)
+  @Get('reminders/today')
+  getTodayReminders(@CurrentUser() user: AuthUser) {
+    return this.appointmentService.getTodayReminders(user);
+  }
+
   @Roles(Role.STUDENT, Role.COUNSELOR)
   @Get('mine')
   listMine(@CurrentUser() user: AuthUser) {

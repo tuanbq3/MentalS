@@ -149,6 +149,9 @@ interface SeedData {
     title: string;
     short_description?: string;
     description?: string;
+    author?: string;
+    question_count?: number;
+    purpose?: string;
     instructions?: string;
     options?: Array<{ label: string; score?: number; value?: number }>;
     questions: Array<{
@@ -242,14 +245,27 @@ async function seedFromFile(
   ];
 
   for (const assm of assessments) {
+    const qCount = Number(('question_count' in assm ? assm.question_count : undefined) ?? assm.questions.length);
+    const author = String(('author' in assm ? assm.author : undefined) ?? 'Chuẩn hóa học đường');
+    const purpose = String(('purpose' in assm ? assm.purpose : undefined) ?? assm.short_description ?? assm.description ?? assm.title);
+
     const def = await prisma.assessmentDefinition.upsert({
       where: { schoolId_code: { schoolId, code: assm.code } },
-      update: {},
+      update: {
+        title: assm.title,
+        description: assm.short_description ?? assm.description ?? assm.title,
+        author,
+        questionCount: qCount,
+        purpose,
+      },
       create: {
         schoolId,
         code: assm.code,
         title: assm.title,
         description: assm.short_description ?? assm.description ?? assm.title,
+        author,
+        questionCount: qCount,
+        purpose,
         isActive: true,
       },
     });

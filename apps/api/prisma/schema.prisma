@@ -50,6 +50,8 @@ model School {
   availabilities    CounselorAvailability[]
   appointments      Appointment[]
   notifications     Notification[]
+  documentChunks    DocumentChunk[]
+  chatExamples      ChatExample[]
 }
 
 model User {
@@ -158,13 +160,16 @@ model SafetyEvent {
 }
 
 model AssessmentDefinition {
-  id          String   @id @default(cuid())
-  schoolId    String
-  code        String
-  title       String
-  description String
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
+  id            String   @id @default(cuid())
+  schoolId      String
+  code          String
+  title         String
+  description   String
+  author        String?
+  questionCount Int?
+  purpose       String?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
 
   school   School              @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   versions AssessmentVersion[]
@@ -286,6 +291,9 @@ model Appointment {
   counselorId    String
   availabilityId String            @unique
   status         AppointmentStatus @default(PENDING)
+  isManualBlock  Boolean           @default(false)
+  source         String            @default("WEB")
+  notes          String?
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
 
@@ -322,4 +330,32 @@ model Notification {
   recipient User   @relation(fields: [recipientId], references: [id], onDelete: Cascade)
 
   @@index([schoolId, recipientId])
+}
+
+model DocumentChunk {
+  id         String   @id @default(cuid())
+  schoolId   String
+  fileName   String
+  pageNumber Int?
+  content    String
+  embedding  Float[]
+  createdAt  DateTime @default(now())
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, fileName])
+}
+
+model ChatExample {
+  id               String   @id @default(cuid())
+  schoolId         String
+  userPrompt       String
+  expectedResponse String
+  category         String?
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, isActive])
 }

@@ -27,6 +27,9 @@ interface ApiAssessment {
   code: string;
   title: string;
   description: string;
+  author?: string | null;
+  questionCount?: number | null;
+  purpose?: string | null;
   versions: Array<{
     id: string;
     versionNumber: number;
@@ -51,6 +54,7 @@ interface SubmitResult {
   totalScore: number;
   highRiskFlag: boolean;
   recommendation: string;
+  subscales?: Array<{ name: string; score: number; level: string }>;
   disclaimer: string;
 }
 
@@ -178,6 +182,21 @@ export default function AssessmentPage() {
             <p className="mt-2 text-sm leading-relaxed text-[#64748B]">
               {result.recommendation}
             </p>
+
+            {result.subscales && result.subscales.length > 0 && (
+              <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                {result.subscales.map((sub) => (
+                  <div
+                    key={sub.name}
+                    className="rounded-xl border border-[#E2E8F0] bg-[#FAF9F6] p-3.5"
+                  >
+                    <p className="text-xs font-medium text-[#64748B]">{sub.name}</p>
+                    <p className="mt-1 text-lg font-bold text-[#1E293B]">{sub.score} điểm</p>
+                    <Badge className="mt-1.5">{sub.level}</Badge>
+                  </div>
+                ))}
+              </div>
+            )}
 
             {result.highRiskFlag && (
               <p className="mt-3 rounded-xl bg-[#F6BD60]/30 px-4 py-3 text-xs font-semibold text-[#1E293B]">
@@ -349,6 +368,11 @@ export default function AssessmentPage() {
                 <p className="mt-2 text-sm leading-relaxed text-[#64748B]">
                   {item.description}
                 </p>
+                <div className="mt-3 space-y-1 rounded-xl bg-[#FAF9F6] p-3 text-xs text-[#64748B]">
+                  <p><strong>Tác giả:</strong> {item.author ?? 'Chuẩn hóa học đường'}</p>
+                  <p><strong>Số câu hỏi:</strong> {item.questionCount ?? 'Theo phiên bản'}</p>
+                  {item.purpose && <p><strong>Mục đích:</strong> {item.purpose}</p>}
+                </div>
               </div>
               <div className="mt-6">
                 <Button

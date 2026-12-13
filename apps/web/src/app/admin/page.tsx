@@ -73,6 +73,8 @@ export default function AdminPage() {
   const [content, setContent] = useState('');
   const [coverImageUrl, setCoverImageUrl] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [showGuide, setShowGuide] = useState(false);
+  const [previewMode, setPreviewMode] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Assessment state
@@ -80,6 +82,9 @@ export default function AdminPage() {
   const [editingAssmId, setEditingAssmId] = useState<string | null>(null);
   const [assmTitle, setAssmTitle] = useState('');
   const [assmDesc, setAssmDesc] = useState('');
+  const [qEditorAssmId, setQEditorAssmId] = useState<string | null>(null);
+  const [qVersionInfo, setQVersionInfo] = useState<{ versionNumber: number; submissionCount: number } | null>(null);
+  const [qList, setQList] = useState<Array<{ prompt: string; isHighRisk: boolean; options: Array<{ label: string; score: number }> }>>([]);
 
   // Appointments state
   const [appointments, setAppointments] = useState<AdminAppointment[]>([]);
@@ -299,6 +304,53 @@ export default function AdminPage() {
     }
   }
 
+  async function openQuestionEditor(assmId: string) {
+    setError(null);
+    setMessage(null);
+    try {
+      const data = await apiFetch<{
+        versionNumber: number;
+        submissionCount: number;
+        questions: Array<{ prompt: string; isHighRisk: boolean; options: Array<{ label: string; score: number }> }>;
+      }>(`/assessments/admin/${assmId}/questions`);
+      setQEditorAssmId(assmId);
+      setQVersionInfo({ versionNumber: data.versionNumber, submissionCount: data.submissionCount });
+      setQList(
+        data.questions.map((q) => ({
+          prompt: q.prompt,
+          isHighRisk: q.isHighRisk,
+          options: q.options.map((o) => ({ label: o.label, score: o.score })),
+        })),
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Không thể tải câu hỏi');
+    }
+  }
+
+  async function saveQuestions() {
+    if (!qEditorAssmId) return;
+    setError(null);
+    setMessage(null);
+    try {
+      const res = await apiFetch<{ versionNumber: number; bumped: boolean }>(
+        `/assessments/admin/${qEditorAssmId}/questions`,
+        {
+          method: 'PUT',
+          body: JSON.stringify({ questions: qList }),
+        },
+      );
+      setMessage(
+        res.bumped
+          ? `Đã tạo phiên bản mới v${res.versionNumber} với bộ câu hỏi cập nhật.`
+          : `Đã cập nhật bộ câu hỏi (v${res.versionNumber}).`,
+      );
+      setQEditorAssmId(null);
+      await loadAssessments();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Lưu câu hỏi thất bại');
+    }
+  }
+
   async function updateAppointmentStatus(
     id: string,
     status: 'CONFIRMED' | 'COMPLETED' | 'CANCELLED',
@@ -426,11 +478,42 @@ export default function AdminPage() {
         {tab === 'knowledge' && (
           <div className="mt-6 grid gap-6 lg:grid-cols-3">
             <Card className="p-6 sm:p-8 lg:col-span-2">
-              <h2 className="flex items-center gap-2 text-base font-semibold text-[#1E293B]">
-                {editingId ? <Edit3 className="h-4 w-4 text-[#52796F]" /> : <Plus className="h-4 w-4 text-[#52796F]" />}
-                {editingId ? 'Chỉnh sửa bài viết' : 'Tạo bài viết mới'}
-              </h2>
-              <form onSubmit={handleSaveArticle} className="mt-4 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="flex items-center gap-2 text-base font-semibold text-[#1E293B]">
+                  {editingId ? <Edit3 className="h-4 w-4 text-[#52796F]" /> : <Plus className="h-4 w-4 text-[#52796F]" />}
+                  {editingId ? 'Chỉnh sửa bài viết' : 'Tạo bài viết mới'}
+                </h2>
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setPreviewMode(!previewMode)}
+                    className="px-3 py-1.5 text-xs"
+                  >
+                    {previewMode ? 'Quay lại soạn thảo' : 'Xem trước'}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => setShowGuide(true)}
+                    className="px-3 py-1.5 text-xs"
+                  >
+                    Hướng dẫn đăng bài
+                  </Button>
+                </div>
+              </div>
+
+              {previewMode ? (
+                <div className="mt-4 space-y-3 rounded-xl border border-[#E2E8F0] bg-[#FAF9F6] p-5">
+                  <Badge>{category}</Badge>
+                  <h3 className="text-xl font-bold text-[#1E293B]">{title || 'Chưa có tiêu đề'}</h3>
+                  <p className="text-sm text-[#64748B]">{summary || 'Chưa có tóm tắt'}</p>
+                  <div className="whitespace-pre-wrap text-sm leading-relaxed text-[#1E293B]">
+                    {content || 'Chưa có nội dung'}
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleSaveArticle} className="mt-4 space-y-4">
                 <input
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
@@ -528,6 +611,7 @@ export default function AdminPage() {
                   )}
                 </div>
               </form>
+              )}
             </Card>
 
             <Card className="p-5 lg:col-span-1">
@@ -651,6 +735,14 @@ export default function AdminPage() {
                     <Button
                       type="button"
                       variant="outline"
+                      onClick={() => openQuestionEditor(assm.id)}
+                      className="px-3 py-1.5 text-xs"
+                    >
+                      Câu hỏi
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
                       onClick={() => {
                         setEditingAssmId(assm.id);
                         setAssmTitle(assm.title);
@@ -672,6 +764,94 @@ export default function AdminPage() {
                 </div>
               ))}
             </div>
+
+            {qEditorAssmId && (
+              <div className="mt-6 rounded-xl border border-[#A4C3B2] bg-[#FAF9F6] p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-bold text-[#1E293B]">
+                      Chỉnh sửa bộ câu hỏi (v{qVersionInfo?.versionNumber})
+                    </h3>
+                    <p className="text-xs text-[#64748B]">
+                      {qVersionInfo && qVersionInfo.submissionCount > 0
+                        ? `Phiên bản hiện tại đã có ${qVersionInfo.submissionCount} lượt làm — khi lưu sẽ tự động nâng lên v${qVersionInfo.versionNumber + 1}.`
+                        : 'Chưa có lượt làm bài — cập nhật trực tiếp trên phiên bản hiện tại.'}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() =>
+                      setQList((prev) => [
+                        ...prev,
+                        {
+                          prompt: 'Câu hỏi mới...',
+                          isHighRisk: false,
+                          options: [
+                            { label: 'Không bao giờ', score: 0 },
+                            { label: 'Thỉnh thoảng', score: 1 },
+                            { label: 'Thường xuyên', score: 2 },
+                            { label: 'Luôn luôn', score: 3 },
+                          ],
+                        },
+                      ])
+                    }
+                    className="px-3 py-1.5 text-xs"
+                  >
+                    + Thêm câu hỏi
+                  </Button>
+                </div>
+
+                <div className="mt-4 space-y-3">
+                  {qList.map((q, qi) => (
+                    <div key={qi} className="rounded-xl border border-[#E2E8F0] bg-white p-4 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-[#52796F]">Câu {qi + 1}</span>
+                        <div className="flex items-center gap-3">
+                          <label className="flex items-center gap-1 text-xs text-[#64748B]">
+                            <input
+                              type="checkbox"
+                              checked={q.isHighRisk}
+                              onChange={(e) => {
+                                const next = [...qList];
+                                next[qi].isHighRisk = e.target.checked;
+                                setQList(next);
+                              }}
+                            />
+                            Nguy cơ cao
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => setQList((prev) => prev.filter((_, idx) => idx !== qi))}
+                            className="text-xs text-red-600 hover:underline"
+                          >
+                            Xóa
+                          </button>
+                        </div>
+                      </div>
+                      <input
+                        value={q.prompt}
+                        onChange={(e) => {
+                          const next = [...qList];
+                          next[qi].prompt = e.target.value;
+                          setQList(next);
+                        }}
+                        className="w-full rounded-lg border border-[#E2E8F0] px-3 py-1.5 text-sm"
+                      />
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-4 flex gap-2">
+                  <Button type="button" onClick={saveQuestions} className="px-4 py-2 text-xs">
+                    Lưu bộ câu hỏi
+                  </Button>
+                  <Button type="button" variant="outline" onClick={() => setQEditorAssmId(null)} className="px-4 py-2 text-xs">
+                    Đóng
+                  </Button>
+                </div>
+              </div>
+            )}
           </Card>
         )}
 
@@ -848,6 +1028,24 @@ export default function AdminPage() {
           </div>
         )}
       </main>
+
+      {showGuide && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
+          <Card className="max-w-lg p-6">
+            <h2 className="text-lg font-bold text-[#1E293B]">Hướng dẫn đăng bài Góc Kiến thức</h2>
+            <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-[#64748B]">
+              <li>Nhập <strong>Tiêu đề</strong>, <strong>Slug</strong> (chữ thường không dấu, nối bằng dấu gạch ngang) và <strong>Chủ đề</strong>.</li>
+              <li>Bấm <strong>Chọn &amp; Upload ảnh</strong> để tải ảnh bìa lên (tối đa 5MB).</li>
+              <li>Viết <strong>Tóm tắt</strong> và <strong>Nội dung</strong> (dùng <code>## Tiêu đề</code>, <code>* Danh sách</code>, <code>**In đậm**</code>).</li>
+              <li>Bấm <strong>Xem trước</strong> để kiểm tra bố cục, sau đó bấm <strong>Tạo nháp</strong>.</li>
+              <li>Ở danh sách bên phải, bấm <strong>Gửi duyệt → Duyệt → Xuất bản</strong> để bài viết hiện lên Góc Kiến thức.</li>
+            </ol>
+            <div className="mt-5 text-right">
+              <Button type="button" onClick={() => setShowGuide(false)}>Đã hiểu</Button>
+            </div>
+          </Card>
+        </div>
+      )}
     </div>
   );
 }

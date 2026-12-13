@@ -21,7 +21,6 @@ export class AppointmentService {
     return this.prisma.counselorAvailability.findMany({
       where: {
         schoolId: user.schoolId,
-        isBooked: false,
         startAt: { gte: new Date() },
       },
       orderBy: { startAt: 'asc' },
@@ -116,6 +115,65 @@ export class AppointmentService {
         counselor: { select: { id: true, displayName: true } },
         student: { select: { id: true, displayName: true } },
       },
+    });
+  }
+
+  async manualBlockSlot(
+    user: AuthUser,
+    input: { startAt: string; endAt: string; notes?: string },
+  ) {
+    const startAt = new Date(input.startAt);
+    const endAt = new Date(input.endAt);
+    if (endAt <= startAt) {
+      throw new BadRequestException('endAt must be after startAt');
+    }
+
+    return this.prisma.$transaction(async (tx) => {
+      const slot = await tx.counselorAvailability.create({
+        data: {
+          schoolId: user.schoolId,
+          counselorId: user.userId,
+          startAt,
+          endAt,
+          isBooked: true,
+        },
+      });
+
+      return tx.appointment.create({
+        data: {
+          schoolId: user.schoolId,
+          studentId: user.userId,
+          counselorId: user.userId,
+          availabilityId: slot.id,
+          status: AppointmentStatus.CONFIRMED,
+          isManualBlock: true,
+          source: 'MANUAL',
+          notes: input.notes,
+        },
+      });
+    });
+  }
+
+  async getTodayReminders(user: AuthUser) {
+    const startOfDay = new Date();
+    startOfDay.setHours(0, 0, 0, 0);
+    const endOfDay = new Date();
+    endOfDay.setHours(23, 59, 59, 999);
+
+    return this.prisma.appointment.findMany({
+      where: {
+        schoolId: user.schoolId,
+        status: { in: [AppointmentStatus.PENDING, AppointmentStatus.CONFIRMED] },
+        availability: {
+          startAt: { gte: startOfDay, lte: endOfDay },
+        },
+      },
+      include: {
+        availability: true,
+        student: { select: { displayName: true } },
+        counselor: { select: { displayName: true } },
+      },
+      orderBy: { createdAt: 'asc' },
     });
   }
 

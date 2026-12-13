@@ -103,4 +103,31 @@ describe('AuthService', () => {
       }),
     );
   });
+
+  it('registers a new STUDENT account and never allows self-selecting role', async () => {
+    prisma.school.findUnique.mockResolvedValue({ id: 'schoolA', status: 'ACTIVE' });
+    prisma.user.findUnique.mockResolvedValue(null);
+    prisma.user.create.mockResolvedValue({
+      id: 'u-new',
+      schoolId: 'schoolA',
+      username: 'newstudent',
+      displayName: 'New Student',
+      role: Role.STUDENT,
+    });
+
+    const res = await service.register({
+      schoolCode: 'DEMO-HS-01',
+      username: 'newstudent',
+      displayName: 'New Student',
+      password: 'Password123!',
+    });
+
+    expect(res.user.role).toBe(Role.STUDENT);
+    expect(res.accessToken).toBe('access-jwt');
+    expect(prisma.user.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ role: Role.STUDENT }),
+      }),
+    );
+  });
 });

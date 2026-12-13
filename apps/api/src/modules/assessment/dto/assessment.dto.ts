@@ -71,3 +71,39 @@ export class UpdateAssessmentDto {
   @IsBoolean()
   isActive?: boolean;
 }
+
+export class QuestionOptionInputDto {
+  @IsString()
+  @IsNotEmpty()
+  label!: string;
+
+  score!: number;
+}
+
+export class QuestionInputDto {
+  @IsString()
+  @IsNotEmpty()
+  prompt!: string;
+
+  @IsOptional()
+  @IsBoolean()
+  isHighRisk?: boolean;
+
+  @IsArray()
+  @ArrayMinSize(2)
+  @ValidateNested({ each: true })
+  @Type(() => QuestionOptionInputDto)
+  options!: QuestionOptionInputDto[];
+}
+
+export class ReplaceQuestionsDto {
+  @IsOptional()
+  @IsString()
+  instructions?: string;
+
+  @IsArray()
+  @ArrayMinSize(1)
+  @ValidateNested({ each: true })
+  @Type(() => QuestionInputDto)
+  questions!: QuestionInputDto[];
+}

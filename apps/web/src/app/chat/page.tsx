@@ -43,6 +43,35 @@ export default function ChatPage() {
   const [loading, setLoading] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
+  function renderInline(text: string) {
+    const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+    return parts.map((part, i) => {
+      if (part.startsWith('**') && part.endsWith('**')) {
+        return <strong key={i} className="font-semibold">{part.slice(2, -2)}</strong>;
+      }
+      if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+        return <em key={i} className="italic">{part.slice(1, -1)}</em>;
+      }
+      return <span key={i}>{part}</span>;
+    });
+  }
+
+  function renderChatContent(content: string) {
+    return content.split(/\n+/).map((line, idx) => {
+      const trimmed = line.trim();
+      if (!trimmed) return null;
+      if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+        return (
+          <div key={idx} className="flex gap-2 pl-1">
+            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-60" />
+            <span>{renderInline(trimmed.slice(2))}</span>
+          </div>
+        );
+      }
+      return <p key={idx}>{renderInline(trimmed)}</p>;
+    });
+  }
+
   async function sendText(text: string) {
     const trimmed = text.trim();
     if (!trimmed || loading) return;
@@ -192,7 +221,7 @@ export default function ChatPage() {
                       : 'bg-[#F1F5F9] text-[#1E293B]'
                   }`}
                 >
-                  <p>{m.content}</p>
+                  <div className="space-y-1.5">{renderChatContent(m.content)}</div>
                   {m.safetyState === 'URGENT' && (
                     <p className="mt-2 rounded-xl bg-[#F6BD60]/30 px-3 py-2 text-xs font-medium text-[#1E293B]">
                       Ưu tiên an toàn: Hãy liên hệ chuyên viên tâm lý hoặc người lớn đáng tin cậy ngay lập tức.
