@@ -47,20 +47,31 @@ export default function DashboardPage() {
       {error && <p className="mt-4 rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
       {summary && (
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <p className="text-xs text-slate-500">Tổng học sinh</p>
-            <p className="mt-1 text-2xl font-bold">{summary.totalStudents ?? 'Ẩn (<5)'}</p>
+        <>
+          <p className="mt-4 text-xs text-[#64748B]">
+            * Theo chính sách bảo mật, các chỉ số có số lượng từ 1 đến {summary.minCohortThreshold - 1} sẽ được ẩn để tránh tái nhận diện học sinh.
+          </p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-sm">
+              <p className="text-xs font-medium text-[#64748B]">Tổng học sinh</p>
+              <p className="mt-1 text-2xl font-bold text-[#1E293B]">
+                {summary.totalStudents ?? 'Dưới 5 (đã ẩn)'}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-sm">
+              <p className="text-xs font-medium text-[#64748B]">Tổng lịch hẹn</p>
+              <p className="mt-1 text-2xl font-bold text-[#1E293B]">
+                {summary.totalAppointments ?? 'Dưới 5 (đã ẩn)'}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-sm">
+              <p className="text-xs font-medium text-[#64748B]">Sự kiện an toàn</p>
+              <p className="mt-1 text-2xl font-bold text-[#1E293B]">
+                {summary.totalSafetyEvents ?? 'Dưới 5 (đã ẩn)'}
+              </p>
+            </div>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <p className="text-xs text-slate-500">Tổng lịch hẹn</p>
-            <p className="mt-1 text-2xl font-bold">{summary.totalAppointments ?? 'Ẩn (<5)'}</p>
-          </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <p className="text-xs text-slate-500">Sự kiện an toàn</p>
-            <p className="mt-1 text-2xl font-bold">{summary.totalSafetyEvents ?? 'Ẩn (<5)'}</p>
-          </div>
-        </div>
+        </>
       )}
     </main>
   );
