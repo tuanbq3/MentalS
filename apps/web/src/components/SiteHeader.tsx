@@ -24,6 +24,25 @@ export function SiteHeader() {
   const [notifications, setNotifications] = useState<
     Array<{ id: string; templateCode: string; createdAt: string }>
   >([]);
+  const [readIds, setReadIds] = useState<string[]>(() => {
+    if (typeof window === 'undefined') return [];
+    try {
+      return JSON.parse(localStorage.getItem('mentals-read-notifs') ?? '[]');
+    } catch {
+      return [];
+    }
+  });
+
+  const unreadCount = notifications.filter((n) => !readIds.includes(n.id)).length;
+
+  function markAsRead(id: string) {
+    if (readIds.includes(id)) return;
+    const next = [...readIds, id];
+    setReadIds(next);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('mentals-read-notifs', JSON.stringify(next));
+    }
+  }
 
   useEffect(() => {
     if (!user || (user.role !== 'COUNSELOR' && user.role !== 'SUPER_ADMIN')) {
@@ -113,9 +132,9 @@ export function SiteHeader() {
                 aria-label="Thông báo"
               >
                 <Bell className="h-4 w-4" />
-                {notifications.length > 0 && (
+                {unreadCount > 0 && (
                   <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#F6BD60] px-1 text-[10px] font-bold text-[#1E293B]">
-                    {notifications.length}
+                    {unreadCount}
                   </span>
                 )}
               </button>
@@ -129,24 +148,32 @@ export function SiteHeader() {
                         Không có thông báo mới
                       </p>
                     ) : (
-                      notifications.slice(0, 6).map((n) => (
-                        <button
-                          key={n.id}
-                          type="button"
-                          onClick={() => {
-                            setNotifOpen(false);
-                            router.push('/admin');
-                          }}
-                          className="w-full cursor-pointer rounded-xl bg-[#FAF9F6] p-2.5 text-left text-xs transition hover:bg-[#A4C3B2]/20"
-                        >
-                          <p className="font-medium text-[#1E293B]">
-                            {formatNotifLabel(n.templateCode)}
-                          </p>
-                          <p className="mt-0.5 text-[10px] text-[#64748B]">
-                            {new Date(n.createdAt).toLocaleString('vi-VN')}
-                          </p>
-                        </button>
-                      ))
+                      notifications.slice(0, 6).map((n) => {
+                        const isRead = readIds.includes(n.id);
+                        return (
+                          <button
+                            key={n.id}
+                            type="button"
+                            onClick={() => {
+                              markAsRead(n.id);
+                              setNotifOpen(false);
+                              router.push('/admin?tab=appointments');
+                            }}
+                            className={`w-full cursor-pointer rounded-xl p-2.5 text-left text-xs transition ${
+                              isRead
+                                ? 'bg-slate-100 text-[#64748B] opacity-70 hover:bg-slate-200/70'
+                                : 'bg-[#FAF9F6] text-[#1E293B] hover:bg-[#A4C3B2]/20'
+                            }`}
+                          >
+                            <p className={isRead ? 'font-normal' : 'font-semibold'}>
+                              {formatNotifLabel(n.templateCode)}
+                            </p>
+                            <p className="mt-0.5 text-[10px] text-[#64748B]">
+                              {new Date(n.createdAt).toLocaleString('vi-VN')}
+                            </p>
+                          </button>
+                        );
+                      })
                     )}
                   </div>
                 </div>

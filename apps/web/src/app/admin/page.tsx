@@ -151,6 +151,20 @@ export default function AdminPage() {
   }
 
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const qTab = new URLSearchParams(window.location.search).get('tab');
+      if (
+        qTab === 'knowledge' ||
+        qTab === 'assessment' ||
+        qTab === 'appointments' ||
+        qTab === 'accounts'
+      ) {
+        setTab(qTab);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
     if (!user || (user.role !== 'ADMIN' && user.role !== 'COUNSELOR' && user.role !== 'SUPER_ADMIN')) return;
     loadArticles();
     if (user.role === 'COUNSELOR' || user.role === 'SUPER_ADMIN') loadAppointments();
