@@ -18,6 +18,7 @@ interface ApiSlot {
 
 export default function AppointmentsPage() {
   const user = useAuthStore((s) => s.user);
+  const hasHydrated = useAuthStore((s) => s.hasHydrated);
   const [slots, setSlots] = useState<ApiSlot[]>([]);
   const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
   const [name, setName] = useState('');
@@ -41,6 +42,14 @@ export default function AppointmentsPage() {
   useEffect(() => {
     loadSlots();
   }, [user]);
+
+  if (!hasHydrated) {
+    return (
+      <div className="min-h-screen bg-[#FAF9F6]">
+        <SiteHeader />
+      </div>
+    );
+  }
 
   if (!user) {
     return (

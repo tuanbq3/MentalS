@@ -23,6 +23,7 @@ export default function KnowledgeDetailPage() {
   const params = useParams<{ slug: string }>();
   const slug = params?.slug ?? '';
   const user = useAuthStore((s) => s.user);
+  const hasHydrated = useAuthStore((s) => s.hasHydrated);
   const [article, setArticle] = useState<ArticleDetail | null>(null);
   const [notFoundErr, setNotFoundErr] = useState(false);
 
@@ -37,6 +38,14 @@ export default function KnowledgeDetailPage() {
         setNotFoundErr(true);
       });
   }, [slug, user]);
+
+  if (!hasHydrated) {
+    return (
+      <div className="min-h-screen bg-[#FAF9F6]">
+        <SiteHeader />
+      </div>
+    );
+  }
 
   if (!user) {
     return (

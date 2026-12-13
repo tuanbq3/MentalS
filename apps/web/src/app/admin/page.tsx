@@ -59,6 +59,7 @@ interface AdminAccount {
 
 export default function AdminPage() {
   const user = useAuthStore((s) => s.user);
+  const hasHydrated = useAuthStore((s) => s.hasHydrated);
   const [tab, setTab] = useState<AdminTab>('knowledge');
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -185,6 +186,14 @@ export default function AdminPage() {
     };
     return () => es.close();
   }, [user]);
+
+  if (!hasHydrated) {
+    return (
+      <div className="min-h-screen bg-[#FAF9F6]">
+        <SiteHeader />
+      </div>
+    );
+  }
 
   if (!user) {
     return (

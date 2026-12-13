@@ -60,6 +60,7 @@ interface SubmitResult {
 
 export default function AssessmentPage() {
   const user = useAuthStore((s) => s.user);
+  const hasHydrated = useAuthStore((s) => s.hasHydrated);
   const [assessments, setAssessments] = useState<ApiAssessment[]>([]);
   const [activeTitle, setActiveTitle] = useState('');
   const [sessionId, setSessionId] = useState<string | null>(null);
@@ -141,6 +142,14 @@ export default function AssessmentPage() {
     setAnswers({});
     setResult(null);
     setError(null);
+  }
+
+  if (!hasHydrated) {
+    return (
+      <div className="min-h-screen bg-[#FAF9F6]">
+        <SiteHeader />
+      </div>
+    );
   }
 
   if (!user) {
