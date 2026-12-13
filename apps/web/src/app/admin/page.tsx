@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import {
   BookOpen,
   Calendar,
@@ -151,19 +152,19 @@ export default function AdminPage() {
     }
   }
 
+  const searchParams = useSearchParams();
+  const qTab = searchParams.get('tab');
+
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const qTab = new URLSearchParams(window.location.search).get('tab');
-      if (
-        qTab === 'knowledge' ||
-        qTab === 'assessment' ||
-        qTab === 'appointments' ||
-        qTab === 'accounts'
-      ) {
-        setTab(qTab);
-      }
+    if (
+      qTab === 'knowledge' ||
+      qTab === 'assessment' ||
+      qTab === 'appointments' ||
+      qTab === 'accounts'
+    ) {
+      setTab(qTab);
     }
-  }, []);
+  }, [qTab]);
 
   useEffect(() => {
     if (!user || (user.role !== 'ADMIN' && user.role !== 'COUNSELOR' && user.role !== 'SUPER_ADMIN')) return;
