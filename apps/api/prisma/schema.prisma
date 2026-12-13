@@ -13,6 +13,7 @@ enum Role {
   COUNSELOR
   PRINCIPAL
   ADMIN
+  SUPER_ADMIN
 }
 
 enum UserStatus {

@@ -27,6 +27,7 @@ async function main() {
     { username: 'counselor1', displayName: 'Demo Counselor', role: Role.COUNSELOR },
     { username: 'principal1', displayName: 'Demo Principal', role: Role.PRINCIPAL },
     { username: 'admin1', displayName: 'Demo Admin', role: Role.ADMIN },
+    { username: 'superadmin1', displayName: 'Super Admin', role: Role.SUPER_ADMIN },
   ];
 
   const createdUsers: Record<string, string> = {};

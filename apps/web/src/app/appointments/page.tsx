@@ -1,32 +1,92 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { CalendarDays, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { SiteHeader } from '@/components/SiteHeader';
 import { Button, Card } from '@/components/ui';
-import { MOCK_TIME_SLOTS } from '@/data/mockData';
+import { apiFetch } from '@/lib/api-client';
+import { useAuthStore } from '@/lib/auth-store';
 
-const UPCOMING_DAYS = [
-  { label: 'Thứ 2', date: '08/12' },
-  { label: 'Thứ 3', date: '09/12' },
-  { label: 'Thứ 4', date: '10/12' },
-  { label: 'Thứ 5', date: '11/12' },
-  { label: 'Thứ 6', date: '12/12' },
-];
+interface ApiSlot {
+  id: string;
+  startAt: string;
+  endAt: string;
+  isBooked: boolean;
+  counselor: { id: string; displayName: string };
+}
 
 export default function AppointmentsPage() {
-  const [selectedDay, setSelectedDay] = useState(UPCOMING_DAYS[0].date);
-  const [selectedSlot, setSelectedSlot] = useState(MOCK_TIME_SLOTS[0]);
+  const user = useAuthStore((s) => s.user);
+  const [slots, setSlots] = useState<ApiSlot[]>([]);
+  const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [grade, setGrade] = useState('');
   const [contactMethod, setContactMethod] = useState('Gặp trực tiếp tại phòng tâm lý');
   const [note, setNote] = useState('');
   const [bookingCode, setBookingCode] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
-  function handleConfirm(e: React.FormEvent) {
+  async function loadSlots() {
+    if (!user) return;
+    try {
+      const data = await apiFetch<ApiSlot[]>('/appointments/availability');
+      setSlots(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Không thể tải khung giờ');
+    }
+  }
+
+  useEffect(() => {
+    loadSlots();
+  }, [user]);
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-[#FAF9F6]">
+        <SiteHeader />
+        <main className="mx-auto max-w-2xl p-8 text-center">
+          <p className="text-sm text-[#64748B]">
+            Vui lòng đăng nhập để đặt lịch tham vấn với chuyên viên trường.
+          </p>
+          <Link
+            href="/login"
+            className="mt-4 inline-block rounded-xl bg-[#52796F] px-5 py-2.5 text-sm font-medium text-white"
+          >
+            Đăng nhập
+          </Link>
+        </main>
+      </div>
+    );
+  }
+
+  async function handleConfirm(e: React.FormEvent) {
     e.preventDefault();
-    const code = `MS-${Math.floor(1000 + Math.random() * 9000)}`;
-    setBookingCode(code);
+    if (!selectedSlotId) {
+      setError('Vui lòng chọn một khung giờ trống.');
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await apiFetch<{ id: string }>('/appointments', {
+        method: 'POST',
+        body: JSON.stringify({ availabilityId: selectedSlotId }),
+      });
+      setBookingCode(res.id.slice(-6).toUpperCase());
+      setSelectedSlotId(null);
+      await loadSlots();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Khung giờ này đã có người đặt, vui lòng chọn giờ khác.',
+      );
+      await loadSlots();
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -41,9 +101,7 @@ export default function AppointmentsPage() {
               Đã xác nhận lịch hẹn của bạn
             </h1>
             <p className="mt-2 text-sm text-[#64748B]">
-              Mã lịch hẹn: <span className="font-semibold text-[#1E293B]">{bookingCode}</span> • Ngày{' '}
-              <span className="font-semibold text-[#1E293B]">{selectedDay}</span> lúc{' '}
-              <span className="font-semibold text-[#1E293B]">{selectedSlot}</span>
+              Mã lịch hẹn: <span className="font-semibold text-[#1E293B]">{bookingCode}</span>
             </p>
             <p className="mx-auto mt-4 max-w-md rounded-xl bg-[#A4C3B2]/20 p-4 text-sm text-[#52796F]">
               Cảm ơn bạn đã dũng cảm tìm kiếm sự hỗ trợ. Chuyên viên tâm lý sẽ luôn lắng nghe và đồng hành cùng bạn.
@@ -56,7 +114,7 @@ export default function AppointmentsPage() {
           </Card>
         ) : (
           <Card className="grid overflow-hidden md:grid-cols-2">
-            {/* Left Column: Info + Date & Time */}
+            {/* Left Column: Info + Real Slots */}
             <div className="border-b border-[#E2E8F0] bg-[#FAF9F6]/60 p-6 md:border-b-0 md:border-r md:p-8">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#52796F]">
                 <ShieldCheck className="h-4 w-4" />
@@ -66,39 +124,13 @@ export default function AppointmentsPage() {
                 Đặt lịch Tham vấn 1-1
               </h1>
               <p className="mt-1.5 text-sm leading-relaxed text-[#64748B]">
-                Bạn có thể chọn gặp trực tiếp tại phòng tâm lý trường hoặc trao đổi trực tuyến.
+                Chọn khung giờ còn trống bên dưới. Các khung giờ tối màu là đã có học sinh đặt trước.
               </p>
 
               <div className="mt-6">
-                <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#64748B]">
-                  <CalendarDays className="h-4 w-4 text-[#52796F]" />
-                  Chọn ngày
-                </label>
-                <div className="mt-2.5 grid grid-cols-5 gap-2">
-                  {UPCOMING_DAYS.map((d) => {
-                    const active = selectedDay === d.date;
-                    return (
-                      <button
-                        key={d.date}
-                        type="button"
-                        onClick={() => setSelectedDay(d.date)}
-                        className={`rounded-xl border py-2 text-center text-xs transition ${
-                          active
-                            ? 'border-[#52796F] bg-[#52796F] font-semibold text-white'
-                            : 'border-[#E2E8F0] bg-white text-[#1E293B] hover:border-[#A4C3B2]'
-                        }`}
-                      >
-                        <div>{d.label}</div>
-                        <div className="mt-0.5">{d.date}</div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="mt-6">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+                  <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+                    <CalendarDays className="h-4 w-4 text-[#52796F]" />
                     Khung giờ
                   </label>
                   <div className="flex items-center gap-3 text-[11px] text-[#64748B]">
@@ -112,34 +144,53 @@ export default function AppointmentsPage() {
                     </span>
                   </div>
                 </div>
-                <div className="mt-2.5 grid grid-cols-3 gap-2">
-                  {MOCK_TIME_SLOTS.map((slot) => {
-                    const isBusy = selectedDay === '08/12' && slot === '10:30';
-                    const active = selectedSlot === slot && !isBusy;
+
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  {slots.map((slot) => {
+                    const active = selectedSlotId === slot.id && !slot.isBooked;
                     return (
                       <button
-                        key={slot}
+                        key={slot.id}
                         type="button"
-                        disabled={isBusy}
-                        onClick={() => setSelectedSlot(slot)}
-                        className={`rounded-xl border py-2 text-sm font-medium transition ${
-                          isBusy
+                        disabled={slot.isBooked}
+                        onClick={() => setSelectedSlotId(slot.id)}
+                        className={`rounded-xl border p-2.5 text-left text-xs transition ${
+                          slot.isBooked
                             ? 'cursor-not-allowed border-slate-200 bg-slate-200/70 text-slate-400 line-through opacity-60'
                             : active
-                              ? 'border-[#52796F] bg-[#A4C3B2]/25 text-[#52796F]'
+                              ? 'border-[#52796F] bg-[#A4C3B2]/25 font-semibold text-[#52796F]'
                               : 'border-[#E2E8F0] bg-white text-[#1E293B] hover:border-[#A4C3B2]'
                         }`}
                       >
-                        {slot}
+                        <div>
+                          {new Date(slot.startAt).toLocaleDateString('vi-VN')} •{' '}
+                          {new Date(slot.startAt).toLocaleTimeString('vi-VN', {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </div>
+                        <div className="mt-0.5 text-[11px] opacity-75">
+                          {slot.counselor.displayName}
+                        </div>
                       </button>
                     );
                   })}
                 </div>
+
+                {slots.length === 0 && (
+                  <p className="mt-3 text-xs text-[#64748B]">
+                    Hiện chưa có khung giờ trống nào được mở.
+                  </p>
+                )}
               </div>
             </div>
 
             {/* Right Column: Minimal Form */}
             <form onSubmit={handleConfirm} className="space-y-4 p-6 md:p-8">
+              {error && (
+                <p className="rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>
+              )}
+
               <div>
                 <label className="block text-sm font-medium text-[#1E293B]">
                   Họ tên hoặc Biệt danh
@@ -194,8 +245,8 @@ export default function AppointmentsPage() {
                 />
               </div>
 
-              <Button type="submit" className="w-full py-3">
-                Xác nhận đặt lịch hẹn
+              <Button type="submit" disabled={loading || !selectedSlotId} className="w-full py-3">
+                {loading ? 'Đang đặt lịch...' : 'Xác nhận đặt lịch hẹn'}
               </Button>
             </form>
           </Card>

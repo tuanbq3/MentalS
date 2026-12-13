@@ -2,9 +2,11 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  MessageEvent,
   NotFoundException,
 } from '@nestjs/common';
 import { AppointmentStatus, Role } from '@prisma/client';
+import { Observable, Subject, filter, map } from 'rxjs';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuthUser } from '../../common/decorators/current-user.decorator';
 import {
@@ -15,7 +17,20 @@ import {
 
 @Injectable()
 export class AppointmentService {
+  private readonly notification$ = new Subject<{
+    schoolId: string;
+    templateCode: string;
+    createdAt: string;
+  }>();
+
   constructor(private readonly prisma: PrismaService) {}
+
+  getNotificationStream(schoolId: string): Observable<MessageEvent> {
+    return this.notification$.asObservable().pipe(
+      filter((ev) => ev.schoolId === schoolId),
+      map((ev) => ({ data: ev })),
+    );
+  }
 
   listOpenAvailability(user: AuthUser) {
     return this.prisma.counselorAvailability.findMany({
@@ -102,6 +117,12 @@ export class AppointmentService {
         },
       });
 
+      this.notification$.next({
+        schoolId: user.schoolId,
+        templateCode: 'APPOINTMENT_REQUESTED',
+        createdAt: new Date().toISOString(),
+      });
+
       return appointment;
     });
   }
@@ -177,6 +198,17 @@ export class AppointmentService {
     });
   }
 
+  listNotifications(user: AuthUser) {
+    return this.prisma.notification.findMany({
+      where: {
+        schoolId: user.schoolId,
+        ...(user.role === Role.ADMIN ? {} : { recipientId: user.userId }),
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 20,
+    });
+  }
+
   listMine(user: AuthUser) {
     return this.prisma.appointment.findMany({
       where: {
@@ -246,6 +278,12 @@ export class AppointmentService {
               : appointment.studentId,
           templateCode: `APPOINTMENT_${dto.status}`,
         },
+      });
+
+      this.notification$.next({
+        schoolId: user.schoolId,
+        templateCode: `APPOINTMENT_${dto.status}`,
+        createdAt: new Date().toISOString(),
       });
 
       return updated;

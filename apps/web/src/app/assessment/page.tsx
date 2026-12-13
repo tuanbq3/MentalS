@@ -291,8 +291,9 @@ export default function AssessmentPage() {
             </h1>
 
             <div className="mt-6 space-y-3">
-              {question.options.map((opt) => {
+              {question.options.map((opt, optIdx) => {
                 const selected = selectedOptionId === opt.id;
+                const letter = String.fromCharCode(65 + optIdx);
                 return (
                   <button
                     key={opt.id}
@@ -306,7 +307,10 @@ export default function AssessmentPage() {
                         : 'border-[#E2E8F0] bg-white text-[#1E293B] hover:border-[#A4C3B2]'
                     }`}
                   >
-                    <span>{opt.label}</span>
+                    <span>
+                      <strong className="mr-2 text-[#52796F]">{letter}.</strong>
+                      {opt.label}
+                    </span>
                     <span
                       className={`h-4 w-4 rounded-full border ${
                         selected

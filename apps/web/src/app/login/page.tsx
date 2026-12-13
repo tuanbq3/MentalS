@@ -47,7 +47,11 @@ export default function LoginPage() {
         body: JSON.stringify(body),
       });
       setSession(data.accessToken, data.refreshToken, data.user);
-      router.push(data.user.role === 'ADMIN' ? '/admin' : '/knowledge');
+      router.push(
+        data.user.role === 'ADMIN' || data.user.role === 'SUPER_ADMIN'
+          ? '/admin'
+          : '/knowledge',
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Thao tác thất bại');
     } finally {

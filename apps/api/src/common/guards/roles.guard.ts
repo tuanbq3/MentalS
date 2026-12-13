@@ -22,6 +22,10 @@ export class RolesGuard implements CanActivate {
       return false;
     }
 
+    if (request.user.role === Role.SUPER_ADMIN) {
+      return true;
+    }
+
     return requiredRoles.includes(request.user.role);
   }
 }

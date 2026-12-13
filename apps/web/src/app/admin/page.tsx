@@ -88,6 +88,12 @@ export default function AdminPage() {
 
   // Appointments state
   const [appointments, setAppointments] = useState<AdminAppointment[]>([]);
+  const [todayReminders, setTodayReminders] = useState<AdminAppointment[]>([]);
+  const [notifications, setNotifications] = useState<
+    Array<{ id: string; templateCode: string; createdAt: string }>
+  >([]);
+  const [slotStart, setSlotStart] = useState('');
+  const [slotEnd, setSlotEnd] = useState('');
 
   // Accounts state
   const [accounts, setAccounts] = useState<AdminAccount[]>([]);
@@ -119,8 +125,16 @@ export default function AdminPage() {
 
   async function loadAppointments() {
     try {
-      const data = await apiFetch<AdminAppointment[]>('/appointments/admin');
+      const [data, reminders, notifs] = await Promise.all([
+        apiFetch<AdminAppointment[]>('/appointments/admin'),
+        apiFetch<AdminAppointment[]>('/appointments/reminders/today'),
+        apiFetch<Array<{ id: string; templateCode: string; createdAt: string }>>(
+          '/appointments/notifications',
+        ),
+      ]);
       setAppointments(data);
+      setTodayReminders(reminders);
+      setNotifications(notifs);
     } catch {
       // ADMIN / COUNSELOR
     }
@@ -136,13 +150,25 @@ export default function AdminPage() {
   }
 
   useEffect(() => {
-    if (!user || (user.role !== 'ADMIN' && user.role !== 'COUNSELOR')) return;
+    if (!user || (user.role !== 'ADMIN' && user.role !== 'COUNSELOR' && user.role !== 'SUPER_ADMIN')) return;
     loadArticles();
-    loadAppointments();
-    if (user.role === 'ADMIN') {
+    if (user.role === 'COUNSELOR' || user.role === 'SUPER_ADMIN') loadAppointments();
+    if (user.role === 'ADMIN' || user.role === 'SUPER_ADMIN') {
       loadAssessments();
       loadAccounts();
     }
+
+    if (user.role !== 'COUNSELOR' && user.role !== 'SUPER_ADMIN') return;
+    const token = useAuthStore.getState().accessToken;
+    if (!token) return;
+    const apiBase = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
+    const es = new EventSource(
+      `${apiBase}/appointments/notifications/stream?token=${encodeURIComponent(token)}`,
+    );
+    es.onmessage = () => {
+      loadAppointments();
+    };
+    return () => es.close();
   }, [user]);
 
   if (!user) {
@@ -164,7 +190,7 @@ export default function AdminPage() {
     );
   }
 
-  if (user.role !== 'ADMIN' && user.role !== 'COUNSELOR') {
+  if (user.role !== 'ADMIN' && user.role !== 'COUNSELOR' && user.role !== 'SUPER_ADMIN') {
     return (
       <div className="min-h-screen bg-[#FAF9F6]">
         <SiteHeader />
@@ -417,13 +443,33 @@ export default function AdminPage() {
     }
   }
 
+  async function handleCreateSlot(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setMessage(null);
+    try {
+      await apiFetch('/appointments/availability', {
+        method: 'POST',
+        body: JSON.stringify({
+          startAt: new Date(slotStart).toISOString(),
+          endAt: new Date(slotEnd).toISOString(),
+        }),
+      });
+      setMessage('Đã mở khung giờ trống mới.');
+      setSlotStart('');
+      setSlotEnd('');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Mở khung giờ thất bại');
+    }
+  }
+
   const tabs: Array<{ id: AdminTab; label: string; icon: React.ReactNode }> = [
     { id: 'knowledge', label: 'Góc Kiến thức', icon: <BookOpen className="h-4 w-4" /> },
-    ...(user.role === 'ADMIN'
+    ...(user.role === 'ADMIN' || user.role === 'SUPER_ADMIN'
       ? [{ id: 'assessment' as const, label: 'Thang đo Tâm lý', icon: <ClipboardCheck className="h-4 w-4" /> }]
       : []),
     { id: 'appointments', label: 'Lịch Tư vấn', icon: <Calendar className="h-4 w-4" /> },
-    ...(user.role === 'ADMIN'
+    ...(user.role === 'ADMIN' || user.role === 'SUPER_ADMIN'
       ? [{ id: 'accounts' as const, label: 'Quản lý Tài khoản', icon: <Users className="h-4 w-4" /> }]
       : []),
   ];
@@ -453,11 +499,10 @@ export default function AdminPage() {
                 setMessage(null);
                 setError(null);
               }}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition ${
-                tab === t.id
-                  ? 'bg-[#52796F] text-white shadow-sm'
-                  : 'bg-white text-[#64748B] hover:text-[#1E293B]'
-              }`}
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition ${tab === t.id
+                ? 'bg-[#52796F] text-white shadow-sm'
+                : 'bg-white text-[#64748B] hover:text-[#1E293B]'
+                }`}
             >
               {t.icon}
               {t.label}
@@ -514,103 +559,103 @@ export default function AdminPage() {
                 </div>
               ) : (
                 <form onSubmit={handleSaveArticle} className="mt-4 space-y-4">
-                <input
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Tiêu đề bài viết"
-                  required
-                  className="w-full rounded-xl border border-[#E2E8F0] bg-[#FAF9F6] px-4 py-2.5 text-base font-medium"
-                />
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {!editingId && (
-                    <input
-                      value={slug}
-                      onChange={(e) => setSlug(e.target.value)}
-                      placeholder="Slug (vd: ky-nang-giam-stress)"
-                      required
-                      className="w-full rounded-xl border border-[#E2E8F0] bg-[#FAF9F6] px-3.5 py-2 text-sm"
-                    />
-                  )}
                   <input
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                    placeholder="Chủ đề"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="Tiêu đề bài viết"
                     required
-                    className={`w-full rounded-xl border border-[#E2E8F0] bg-[#FAF9F6] px-3.5 py-2 text-sm ${editingId ? 'sm:col-span-2' : ''}`}
+                    className="w-full rounded-xl border border-[#E2E8F0] bg-[#FAF9F6] px-4 py-2.5 text-base font-medium"
                   />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-[#64748B]">Ảnh bìa</label>
-                  <div className="mt-1 flex flex-wrap items-center gap-2">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {!editingId && (
+                      <input
+                        value={slug}
+                        onChange={(e) => setSlug(e.target.value)}
+                        placeholder="Slug (vd: ky-nang-giam-stress)"
+                        required
+                        className="w-full rounded-xl border border-[#E2E8F0] bg-[#FAF9F6] px-3.5 py-2 text-sm"
+                      />
+                    )}
                     <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept="image/png,image/jpeg,image/webp"
-                      onChange={handleImageUpload}
-                      disabled={uploading}
-                      className="hidden"
-                    />
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      disabled={uploading}
-                      onClick={() => fileInputRef.current?.click()}
-                      className="px-3 py-2 text-xs"
-                    >
-                      <ImagePlus className="h-4 w-4" />
-                      {uploading ? 'Đang tải ảnh...' : 'Chọn & Upload ảnh'}
-                    </Button>
-                    <input
-                      value={coverImageUrl}
-                      onChange={(e) => setCoverImageUrl(e.target.value)}
-                      placeholder="Hoặc dán URL ảnh bìa..."
-                      className="flex-1 rounded-xl border border-[#E2E8F0] bg-[#FAF9F6] px-3 py-2 text-xs"
+                      value={category}
+                      onChange={(e) => setCategory(e.target.value)}
+                      placeholder="Chủ đề"
+                      required
+                      className={`w-full rounded-xl border border-[#E2E8F0] bg-[#FAF9F6] px-3.5 py-2 text-sm ${editingId ? 'sm:col-span-2' : ''}`}
                     />
                   </div>
-                  {coverImageUrl && (
-                    <div className="mt-2.5 space-y-1.5">
-                      <img
-                        src={coverImageUrl}
-                        alt="Preview ảnh bìa"
-                        className="max-h-44 w-full rounded-xl border border-[#E2E8F0] object-cover"
+                  <div>
+                    <label className="block text-xs font-medium text-[#64748B]">Ảnh bìa</label>
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        onChange={handleImageUpload}
+                        disabled={uploading}
+                        className="hidden"
                       />
-                      <button
+                      <Button
                         type="button"
-                        onClick={() => setCoverImageUrl('')}
-                        className="text-xs font-medium text-red-600 hover:underline"
+                        variant="secondary"
+                        disabled={uploading}
+                        onClick={() => fileInputRef.current?.click()}
+                        className="px-3 py-2 text-xs"
                       >
-                        Xóa ảnh bìa
-                      </button>
+                        <ImagePlus className="h-4 w-4" />
+                        {uploading ? 'Đang tải ảnh...' : 'Chọn & Upload ảnh'}
+                      </Button>
+                      <input
+                        value={coverImageUrl}
+                        onChange={(e) => setCoverImageUrl(e.target.value)}
+                        placeholder="Hoặc dán URL ảnh bìa..."
+                        className="flex-1 rounded-xl border border-[#E2E8F0] bg-[#FAF9F6] px-3 py-2 text-xs"
+                      />
                     </div>
-                  )}
-                </div>
-                <textarea
-                  rows={2}
-                  value={summary}
-                  onChange={(e) => setSummary(e.target.value)}
-                  placeholder="Tóm tắt ngắn gọn"
-                  required
-                  className="w-full rounded-xl border border-[#E2E8F0] bg-[#FAF9F6] px-3.5 py-2.5 text-sm"
-                />
-                <textarea
-                  rows={12}
-                  value={content}
-                  onChange={(e) => setContent(e.target.value)}
-                  placeholder="Nội dung chi tiết (hỗ trợ Markdown: ## Tiêu đề, * Danh sách, **In đậm**)"
-                  required
-                  className="w-full rounded-xl border border-[#E2E8F0] bg-[#FAF9F6] px-4 py-3 text-sm leading-relaxed"
-                />
-                <div className="flex gap-2">
-                  <Button type="submit" className="px-6">
-                    {editingId ? 'Lưu thay đổi' : 'Tạo nháp'}
-                  </Button>
-                  {editingId && (
-                    <Button type="button" variant="outline" onClick={() => setEditingId(null)}>
-                      Hủy
+                    {coverImageUrl && (
+                      <div className="mt-2.5 space-y-1.5">
+                        <img
+                          src={coverImageUrl}
+                          alt="Preview ảnh bìa"
+                          className="max-h-44 w-full rounded-xl border border-[#E2E8F0] object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setCoverImageUrl('')}
+                          className="text-xs font-medium text-red-600 hover:underline"
+                        >
+                          Xóa ảnh bìa
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                  <textarea
+                    rows={2}
+                    value={summary}
+                    onChange={(e) => setSummary(e.target.value)}
+                    placeholder="Tóm tắt ngắn gọn"
+                    required
+                    className="w-full rounded-xl border border-[#E2E8F0] bg-[#FAF9F6] px-3.5 py-2.5 text-sm"
+                  />
+                  <textarea
+                    rows={12}
+                    value={content}
+                    onChange={(e) => setContent(e.target.value)}
+                    placeholder="Nội dung chi tiết (hỗ trợ Markdown: ## Tiêu đề, * Danh sách, **In đậm**)"
+                    required
+                    className="w-full rounded-xl border border-[#E2E8F0] bg-[#FAF9F6] px-4 py-3 text-sm leading-relaxed"
+                  />
+                  <div className="flex gap-2">
+                    <Button type="submit" className="px-6">
+                      {editingId ? 'Lưu thay đổi' : 'Tạo nháp'}
                     </Button>
-                  )}
-                </div>
-              </form>
+                    {editingId && (
+                      <Button type="button" variant="outline" onClick={() => setEditingId(null)}>
+                        Hủy
+                      </Button>
+                    )}
+                  </div>
+                </form>
               )}
             </Card>
 
@@ -670,7 +715,7 @@ export default function AdminPage() {
                           Duyệt
                         </Button>
                       )}
-                      {art.status === 'APPROVED' && user.role === 'ADMIN' && (
+                      {art.status === 'APPROVED' && (user.role === 'ADMIN' || user.role === 'SUPER_ADMIN') && (
                         <Button
                           type="button"
                           onClick={() => handleTransition(art.id, 'publish')}
@@ -688,7 +733,7 @@ export default function AdminPage() {
         )}
 
         {/* TAB 2: ASSESSMENT */}
-        {tab === 'assessment' && user.role === 'ADMIN' && (
+        {tab === 'assessment' && (user.role === 'ADMIN' || user.role === 'SUPER_ADMIN') && (
           <Card className="mt-6 p-6">
             <h2 className="text-base font-semibold text-[#1E293B]">
               Quản lý Thang đo Tâm lý ({assessments.length})
@@ -781,6 +826,7 @@ export default function AdminPage() {
                   <Button
                     type="button"
                     variant="secondary"
+                    disabled={qList.length >= 9}
                     onClick={() =>
                       setQList((prev) => [
                         ...prev,
@@ -798,7 +844,7 @@ export default function AdminPage() {
                     }
                     className="px-3 py-1.5 text-xs"
                   >
-                    + Thêm câu hỏi
+                    + Thêm câu hỏi ({qList.length}/9)
                   </Button>
                 </div>
 
@@ -838,6 +884,63 @@ export default function AdminPage() {
                         }}
                         className="w-full rounded-lg border border-[#E2E8F0] px-3 py-1.5 text-sm"
                       />
+
+                      <div className="space-y-1.5 pt-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-medium text-[#64748B]">Đáp án &amp; Điểm</span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = [...qList];
+                              next[qi].options.push({
+                                label: 'Lựa chọn mới',
+                                score: next[qi].options.length,
+                              });
+                              setQList(next);
+                            }}
+                            className="text-xs font-medium text-[#52796F] hover:underline"
+                          >
+                            + Thêm đáp án
+                          </button>
+                        </div>
+                        {q.options.map((opt, oi) => (
+                          <div key={oi} className="flex items-center gap-2">
+                            <input
+                              value={opt.label}
+                              onChange={(e) => {
+                                const next = [...qList];
+                                next[qi].options[oi].label = e.target.value;
+                                setQList(next);
+                              }}
+                              placeholder="Nhãn đáp án"
+                              className="flex-1 rounded-lg border border-[#E2E8F0] bg-[#FAF9F6] px-2.5 py-1 text-xs"
+                            />
+                            <input
+                              type="number"
+                              value={opt.score}
+                              onChange={(e) => {
+                                const next = [...qList];
+                                next[qi].options[oi].score = Number(e.target.value);
+                                setQList(next);
+                              }}
+                              className="w-16 rounded-lg border border-[#E2E8F0] bg-[#FAF9F6] px-2 py-1 text-xs"
+                            />
+                            {q.options.length > 2 && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const next = [...qList];
+                                  next[qi].options = next[qi].options.filter((_, idx) => idx !== oi);
+                                  setQList(next);
+                                }}
+                                className="text-xs text-red-500 hover:underline"
+                              >
+                                Xóa
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -857,67 +960,143 @@ export default function AdminPage() {
 
         {/* TAB 3: APPOINTMENTS */}
         {tab === 'appointments' && (
-          <Card className="mt-6 p-6">
-            <h2 className="text-base font-semibold text-[#1E293B]">
-              Quản lý Lịch Tư vấn ({appointments.length})
-            </h2>
-            <div className="mt-4 space-y-3">
-              {appointments.map((apt) => (
-                <div
-                  key={apt.id}
-                  className="flex flex-col justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-[#FAF9F6]/60 p-4 sm:flex-row sm:items-center"
-                >
-                  <div>
-                    <Badge>{apt.status}</Badge>
-                    <p className="mt-1 text-sm font-semibold text-[#1E293B]">
-                      Học sinh: {apt.student.displayName} • Chuyên viên: {apt.counselor.displayName}
-                    </p>
-                    <p className="text-xs text-[#64748B]">
-                      {new Date(apt.availability.startAt).toLocaleString('vi-VN')}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {apt.status === 'PENDING' && (
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        onClick={() => updateAppointmentStatus(apt.id, 'CONFIRMED')}
-                        className="px-3 py-1.5 text-xs"
-                      >
-                        Xác nhận
-                      </Button>
-                    )}
-                    {apt.status === 'CONFIRMED' && (
-                      <Button
-                        type="button"
-                        onClick={() => updateAppointmentStatus(apt.id, 'COMPLETED')}
-                        className="px-3 py-1.5 text-xs"
-                      >
-                        Hoàn thành
-                      </Button>
-                    )}
-                    {apt.status !== 'CANCELLED' && apt.status !== 'COMPLETED' && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => updateAppointmentStatus(apt.id, 'CANCELLED')}
-                        className="px-3 py-1.5 text-xs"
-                      >
-                        Hủy
-                      </Button>
-                    )}
-                  </div>
+          <div className="mt-6 space-y-6">
+            <Card className="p-6">
+              <h2 className="text-base font-semibold text-[#1E293B]">
+                Mở khung giờ trống mới
+              </h2>
+              <form onSubmit={handleCreateSlot} className="mt-3 flex flex-wrap items-end gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-[#64748B]">Bắt đầu</label>
+                  <input
+                    type="datetime-local"
+                    value={slotStart}
+                    onChange={(e) => setSlotStart(e.target.value)}
+                    required
+                    className="mt-1 rounded-xl border border-[#E2E8F0] bg-[#FAF9F6] px-3 py-2 text-xs"
+                  />
                 </div>
-              ))}
-              {appointments.length === 0 && (
-                <p className="text-sm text-[#64748B]">Chưa có lịch hẹn nào.</p>
-              )}
+                <div>
+                  <label className="block text-xs font-medium text-[#64748B]">Kết thúc</label>
+                  <input
+                    type="datetime-local"
+                    value={slotEnd}
+                    onChange={(e) => setSlotEnd(e.target.value)}
+                    required
+                    className="mt-1 rounded-xl border border-[#E2E8F0] bg-[#FAF9F6] px-3 py-2 text-xs"
+                  />
+                </div>
+                <Button type="submit" className="px-4 py-2 text-xs">
+                  Mở khung giờ
+                </Button>
+              </form>
+            </Card>
+
+            {(user.role === 'COUNSELOR' || user.role === 'SUPER_ADMIN') && (
+            <div className="grid gap-4 md:grid-cols-2">
+              <Card className="border-[#F6BD60]/60 bg-[#F6BD60]/10 p-5">
+                <h3 className="text-sm font-bold text-[#1E293B]">
+                  Nhắc lịch hôm nay ({todayReminders.length})
+                </h3>
+                <div className="mt-3 space-y-2">
+                  {todayReminders.map((r) => (
+                    <div key={r.id} className="rounded-lg bg-white p-3 text-xs">
+                      <span className="font-semibold">{r.student.displayName}</span> —{' '}
+                      {new Date(r.availability.startAt).toLocaleTimeString('vi-VN', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </div>
+                  ))}
+                  {todayReminders.length === 0 && (
+                    <p className="text-xs text-[#64748B]">Không có ca hẹn nào trong hôm nay.</p>
+                  )}
+                </div>
+              </Card>
+
+              <Card className="p-5">
+                <h3 className="text-sm font-bold text-[#1E293B]">
+                  Thông báo lịch hẹn mới ({notifications.length})
+                </h3>
+                <div className="mt-3 max-h-40 space-y-2 overflow-y-auto">
+                  {notifications.slice(0, 5).map((n) => (
+                    <div key={n.id} className="rounded-lg bg-[#FAF9F6] p-2.5 text-xs text-[#64748B]">
+                      <span className="font-medium text-[#1E293B]">{n.templateCode}</span> •{' '}
+                      {new Date(n.createdAt).toLocaleString('vi-VN')}
+                    </div>
+                  ))}
+                  {notifications.length === 0 && (
+                    <p className="text-xs text-[#64748B]">Chưa có thông báo mới.</p>
+                  )}
+                </div>
+              </Card>
             </div>
-          </Card>
+            )}
+
+            {(user.role === 'COUNSELOR' || user.role === 'SUPER_ADMIN') && (
+            <Card className="p-6">
+              <h2 className="text-base font-semibold text-[#1E293B]">
+                Quản lý Lịch Tư vấn ({appointments.length})
+              </h2>
+              <div className="mt-4 space-y-3">
+                {appointments.map((apt) => (
+                  <div
+                    key={apt.id}
+                    className="flex flex-col justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-[#FAF9F6]/60 p-4 sm:flex-row sm:items-center"
+                  >
+                    <div>
+                      <Badge>{apt.status}</Badge>
+                      <p className="mt-1 text-sm font-semibold text-[#1E293B]">
+                        Học sinh: {apt.student.displayName} • Chuyên viên: {apt.counselor.displayName}
+                      </p>
+                      <p className="text-xs text-[#64748B]">
+                        {new Date(apt.availability.startAt).toLocaleString('vi-VN')}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {apt.status === 'PENDING' && (
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          onClick={() => updateAppointmentStatus(apt.id, 'CONFIRMED')}
+                          className="px-3 py-1.5 text-xs"
+                        >
+                          Xác nhận
+                        </Button>
+                      )}
+                      {apt.status === 'CONFIRMED' && (
+                        <Button
+                          type="button"
+                          onClick={() => updateAppointmentStatus(apt.id, 'COMPLETED')}
+                          className="px-3 py-1.5 text-xs"
+                        >
+                          Hoàn thành
+                        </Button>
+                      )}
+                      {apt.status !== 'CANCELLED' && apt.status !== 'COMPLETED' && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => updateAppointmentStatus(apt.id, 'CANCELLED')}
+                          className="px-3 py-1.5 text-xs"
+                        >
+                          Hủy
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+                {appointments.length === 0 && (
+                  <p className="text-sm text-[#64748B]">Chưa có lịch hẹn nào.</p>
+                )}
+              </div>
+            </Card>
+            )}
+          </div>
         )}
 
         {/* TAB 4: ACCOUNTS */}
-        {tab === 'accounts' && user.role === 'ADMIN' && (
+        {tab === 'accounts' && (user.role === 'ADMIN' || user.role === 'SUPER_ADMIN') && (
           <div className="mt-6 grid gap-6 lg:grid-cols-3">
             <Card className="p-6 lg:col-span-1">
               <h2 className="flex items-center gap-2 text-base font-semibold text-[#1E293B]">

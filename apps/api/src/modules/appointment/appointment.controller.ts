@@ -2,13 +2,20 @@ import {
   Body,
   Controller,
   Get,
+  MessageEvent,
   Param,
   Patch,
   Post,
+  Query,
+  Sse,
+  UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { JwtService } from '@nestjs/jwt';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Role } from '@prisma/client';
+import { Observable } from 'rxjs';
 import {
   AuthUser,
   CurrentUser,
@@ -24,18 +31,39 @@ import {
 } from './dto/appointment.dto';
 
 @ApiTags('appointments')
-@ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('appointments')
 export class AppointmentController {
-  constructor(private readonly appointmentService: AppointmentService) {}
+  constructor(
+    private readonly appointmentService: AppointmentService,
+    private readonly jwtService: JwtService,
+    private readonly configService: ConfigService,
+  ) {}
 
+  @Sse('notifications/stream')
+  streamNotifications(@Query('token') token?: string): Observable<MessageEvent> {
+    if (!token) throw new UnauthorizedException('Missing token');
+    try {
+      const payload = this.jwtService.verify<{ schoolId: string; role: Role }>(
+        token,
+        { secret: this.configService.getOrThrow<string>('JWT_ACCESS_SECRET') },
+      );
+      if (payload.role !== Role.COUNSELOR) {
+        throw new UnauthorizedException('Insufficient role');
+      }
+      return this.appointmentService.getNotificationStream(payload.schoolId);
+    } catch {
+      throw new UnauthorizedException('Invalid token');
+    }
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Get('availability')
   listAvailability(@CurrentUser() user: AuthUser) {
     return this.appointmentService.listOpenAvailability(user);
   }
 
-  @Roles(Role.COUNSELOR)
+  @Roles(Role.COUNSELOR, Role.ADMIN)
   @Post('availability')
   createAvailability(
     @CurrentUser() user: AuthUser,
@@ -53,13 +81,13 @@ export class AppointmentController {
     return this.appointmentService.bookAppointment(user, dto);
   }
 
-  @Roles(Role.ADMIN, Role.COUNSELOR)
+  @Roles(Role.COUNSELOR)
   @Get('admin')
   listAllForAdmin(@CurrentUser() user: AuthUser) {
     return this.appointmentService.listAllForAdmin(user);
   }
 
-  @Roles(Role.ADMIN, Role.COUNSELOR)
+  @Roles(Role.COUNSELOR)
   @Post('manual-block')
   manualBlockSlot(
     @CurrentUser() user: AuthUser,
@@ -68,10 +96,16 @@ export class AppointmentController {
     return this.appointmentService.manualBlockSlot(user, body);
   }
 
-  @Roles(Role.ADMIN, Role.COUNSELOR)
+  @Roles(Role.COUNSELOR)
   @Get('reminders/today')
   getTodayReminders(@CurrentUser() user: AuthUser) {
     return this.appointmentService.getTodayReminders(user);
+  }
+
+  @Roles(Role.COUNSELOR)
+  @Get('notifications')
+  listNotifications(@CurrentUser() user: AuthUser) {
+    return this.appointmentService.listNotifications(user);
   }
 
   @Roles(Role.STUDENT, Role.COUNSELOR)
@@ -80,7 +114,7 @@ export class AppointmentController {
     return this.appointmentService.listMine(user);
   }
 
-  @Roles(Role.STUDENT, Role.COUNSELOR, Role.ADMIN)
+  @Roles(Role.STUDENT, Role.COUNSELOR)
   @Patch(':id/status')
   updateStatus(
     @CurrentUser() user: AuthUser,

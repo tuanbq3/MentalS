@@ -28,10 +28,10 @@ export function SiteHeader() {
 
   const navItems = [
     ...NAV_ITEMS,
-    ...(user?.role === 'ADMIN' || user?.role === 'COUNSELOR'
+    ...(user?.role === 'ADMIN' || user?.role === 'COUNSELOR' || user?.role === 'SUPER_ADMIN'
       ? [{ href: '/admin', label: 'Quản trị' }]
       : []),
-    ...(user?.role === 'PRINCIPAL'
+    ...(user?.role === 'PRINCIPAL' || user?.role === 'SUPER_ADMIN'
       ? [{ href: '/dashboard', label: 'Dashboard' }]
       : []),
   ];

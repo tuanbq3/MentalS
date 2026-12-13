@@ -2,7 +2,13 @@
 
 import { create } from 'zustand';
 
-export type UserRole = 'STUDENT' | 'TEACHER' | 'COUNSELOR' | 'PRINCIPAL' | 'ADMIN';
+export type UserRole =
+  | 'STUDENT'
+  | 'TEACHER'
+  | 'COUNSELOR'
+  | 'PRINCIPAL'
+  | 'ADMIN'
+  | 'SUPER_ADMIN';
 
 export interface SessionUser {
   id: string;

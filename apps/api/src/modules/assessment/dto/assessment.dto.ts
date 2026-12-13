@@ -1,5 +1,6 @@
 import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
   ArrayMinSize,
   IsArray,
   IsBoolean,
@@ -103,6 +104,7 @@ export class ReplaceQuestionsDto {
 
   @IsArray()
   @ArrayMinSize(1)
+  @ArrayMaxSize(9, { message: 'Tối đa 9 câu hỏi cho mỗi bảng hỏi' })
   @ValidateNested({ each: true })
   @Type(() => QuestionInputDto)
   questions!: QuestionInputDto[];
