@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
   BookOpen,
   Calendar,
@@ -152,6 +152,7 @@ export default function AdminPage() {
     }
   }
 
+  const router = useRouter();
   const searchParams = useSearchParams();
   const qTab = searchParams.get('tab');
 
@@ -165,6 +166,15 @@ export default function AdminPage() {
       setTab(qTab);
     }
   }, [qTab]);
+
+  useEffect(() => {
+    const handler = (ev: Event) => {
+      const nextTab = (ev as CustomEvent<AdminTab>).detail;
+      if (nextTab) setTab(nextTab);
+    };
+    window.addEventListener('mentals:admin-tab', handler);
+    return () => window.removeEventListener('mentals:admin-tab', handler);
+  }, []);
 
   useEffect(() => {
     if (!user || (user.role !== 'ADMIN' && user.role !== 'COUNSELOR' && user.role !== 'SUPER_ADMIN')) return;
@@ -528,6 +538,7 @@ export default function AdminPage() {
                 setTab(t.id);
                 setMessage(null);
                 setError(null);
+                router.replace(`/admin?tab=${t.id}`);
               }}
               className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition ${tab === t.id
                 ? 'bg-[#52796F] text-white shadow-sm'

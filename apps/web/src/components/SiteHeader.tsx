@@ -157,6 +157,11 @@ export function SiteHeader() {
                             onClick={() => {
                               markAsRead(n.id);
                               setNotifOpen(false);
+                              if (typeof window !== 'undefined') {
+                                window.dispatchEvent(
+                                  new CustomEvent('mentals:admin-tab', { detail: 'appointments' }),
+                                );
+                              }
                               router.push('/admin?tab=appointments');
                             }}
                             className={`w-full cursor-pointer rounded-xl p-2.5 text-left text-xs transition ${
