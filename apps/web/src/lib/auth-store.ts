@@ -1,6 +1,7 @@
 'use client';
 
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 
 export type UserRole =
   | 'STUDENT'
@@ -26,11 +27,16 @@ interface AuthState {
   clearSession: () => void;
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
-  accessToken: null,
-  refreshToken: null,
-  user: null,
-  setSession: (accessToken, refreshToken, user) =>
-    set({ accessToken, refreshToken, user }),
-  clearSession: () => set({ accessToken: null, refreshToken: null, user: null }),
-}));
+export const useAuthStore = create<AuthState>()(
+  persist(
+    (set) => ({
+      accessToken: null,
+      refreshToken: null,
+      user: null,
+      setSession: (accessToken, refreshToken, user) =>
+        set({ accessToken, refreshToken, user }),
+      clearSession: () => set({ accessToken: null, refreshToken: null, user: null }),
+    }),
+    { name: 'mentals-auth' },
+  ),
+);
