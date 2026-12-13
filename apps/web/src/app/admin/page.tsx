@@ -982,6 +982,7 @@ export default function AdminPage() {
                   <label className="block text-xs font-medium text-[#64748B]">Bắt đầu</label>
                   <input
                     type="datetime-local"
+                    step={900}
                     value={slotStart}
                     onChange={(e) => setSlotStart(e.target.value)}
                     required
@@ -992,6 +993,7 @@ export default function AdminPage() {
                   <label className="block text-xs font-medium text-[#64748B]">Kết thúc</label>
                   <input
                     type="datetime-local"
+                    step={900}
                     value={slotEnd}
                     onChange={(e) => setSlotEnd(e.target.value)}
                     required
