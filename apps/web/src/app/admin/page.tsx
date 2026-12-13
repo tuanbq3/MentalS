@@ -92,8 +92,9 @@ export default function AdminPage() {
   const [notifications, setNotifications] = useState<
     Array<{ id: string; templateCode: string; createdAt: string }>
   >([]);
-  const [slotStart, setSlotStart] = useState('');
-  const [slotEnd, setSlotEnd] = useState('');
+  const [slotDate, setSlotDate] = useState('');
+  const [slotStartTime, setSlotStartTime] = useState('08:00');
+  const [slotEndTime, setSlotEndTime] = useState('08:45');
 
   // Accounts state
   const [accounts, setAccounts] = useState<AdminAccount[]>([]);
@@ -451,17 +452,22 @@ export default function AdminPage() {
       await apiFetch('/appointments/availability', {
         method: 'POST',
         body: JSON.stringify({
-          startAt: new Date(slotStart).toISOString(),
-          endAt: new Date(slotEnd).toISOString(),
+          startAt: new Date(`${slotDate}T${slotStartTime}:00`).toISOString(),
+          endAt: new Date(`${slotDate}T${slotEndTime}:00`).toISOString(),
         }),
       });
       setMessage('Đã mở khung giờ trống mới.');
-      setSlotStart('');
-      setSlotEnd('');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Mở khung giờ thất bại');
     }
   }
+
+  const timeOptions = Array.from({ length: 45 }, (_, i) => {
+    const totalMins = 7 * 60 + i * 15;
+    const h = String(Math.floor(totalMins / 60)).padStart(2, '0');
+    const m = String(totalMins % 60).padStart(2, '0');
+    return `${h}:${m}`;
+  });
 
   const tabs: Array<{ id: AdminTab; label: string; icon: React.ReactNode }> = [
     { id: 'knowledge', label: 'Góc Kiến thức', icon: <BookOpen className="h-4 w-4" /> },
@@ -979,26 +985,38 @@ export default function AdminPage() {
               </h2>
               <form onSubmit={handleCreateSlot} className="mt-3 flex flex-wrap items-end gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#64748B]">Bắt đầu</label>
+                  <label className="block text-xs font-medium text-[#64748B]">Ngày</label>
                   <input
-                    type="datetime-local"
-                    step={900}
-                    value={slotStart}
-                    onChange={(e) => setSlotStart(e.target.value)}
+                    type="date"
+                    value={slotDate}
+                    onChange={(e) => setSlotDate(e.target.value)}
                     required
                     className="mt-1 rounded-xl border border-[#E2E8F0] bg-[#FAF9F6] px-3 py-2 text-xs"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#64748B]">Kết thúc</label>
-                  <input
-                    type="datetime-local"
-                    step={900}
-                    value={slotEnd}
-                    onChange={(e) => setSlotEnd(e.target.value)}
-                    required
+                  <label className="block text-xs font-medium text-[#64748B]">Bắt đầu</label>
+                  <select
+                    value={slotStartTime}
+                    onChange={(e) => setSlotStartTime(e.target.value)}
                     className="mt-1 rounded-xl border border-[#E2E8F0] bg-[#FAF9F6] px-3 py-2 text-xs"
-                  />
+                  >
+                    {timeOptions.map((t) => (
+                      <option key={t} value={t}>{t}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#64748B]">Kết thúc</label>
+                  <select
+                    value={slotEndTime}
+                    onChange={(e) => setSlotEndTime(e.target.value)}
+                    className="mt-1 rounded-xl border border-[#E2E8F0] bg-[#FAF9F6] px-3 py-2 text-xs"
+                  >
+                    {timeOptions.map((t) => (
+                      <option key={t} value={t}>{t}</option>
+                    ))}
+                  </select>
                 </div>
                 <Button type="submit" className="px-4 py-2 text-xs">
                   Mở khung giờ
