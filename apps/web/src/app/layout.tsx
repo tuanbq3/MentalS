@@ -18,8 +18,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="vi">
-      <body className={`${plusJakarta.className} min-h-screen bg-[#FAF9F6] text-[#1E293B] antialiased`}>
+    <html lang="vi" suppressHydrationWarning>
+      <body
+        suppressHydrationWarning
+        className={`${plusJakarta.className} min-h-screen bg-[#FAF9F6] text-[#1E293B] antialiased`}
+      >
         {children}
       </body>
     </html>

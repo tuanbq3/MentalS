@@ -36,7 +36,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <main className="mx-auto max-w-3xl p-6">
+    <main className="mx-auto w-full max-w-[1600px] px-6 py-8 lg:px-12">
       <header className="flex items-center justify-between border-b border-slate-200 pb-4">
         <h1 className="text-2xl font-bold text-slate-900">Dashboard Ban Giám Hiệu</h1>
         <Link href="/knowledge" className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-700">

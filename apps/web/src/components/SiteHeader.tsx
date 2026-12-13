@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { HeartHandshake, LogOut, Menu, X } from 'lucide-react';
-import { useState } from 'react';
+import { Bell, HeartHandshake, LogOut, Menu, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { apiFetch } from '@/lib/api-client';
 import { useAuthStore } from '@/lib/auth-store';
 
 const NAV_ITEMS = [
@@ -19,6 +20,43 @@ export function SiteHeader() {
   const user = useAuthStore((s) => s.user);
   const clearSession = useAuthStore((s) => s.clearSession);
   const [open, setOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifications, setNotifications] = useState<
+    Array<{ id: string; templateCode: string; createdAt: string }>
+  >([]);
+
+  useEffect(() => {
+    if (!user || (user.role !== 'COUNSELOR' && user.role !== 'SUPER_ADMIN')) {
+      setNotifications([]);
+      return;
+    }
+
+    const load = () => {
+      apiFetch<Array<{ id: string; templateCode: string; createdAt: string }>>(
+        '/appointments/notifications',
+      )
+        .then(setNotifications)
+        .catch(() => {});
+    };
+    load();
+
+    const token = useAuthStore.getState().accessToken;
+    if (!token) return;
+    const apiBase = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
+    const es = new EventSource(
+      `${apiBase}/appointments/notifications/stream?token=${encodeURIComponent(token)}`,
+    );
+    es.onmessage = () => load();
+    return () => es.close();
+  }, [user]);
+
+  function formatNotifLabel(code: string) {
+    if (code === 'APPOINTMENT_REQUESTED') return 'Có yêu cầu đặt lịch hẹn mới';
+    if (code === 'APPOINTMENT_CONFIRMED') return 'Lịch hẹn đã được xác nhận';
+    if (code === 'APPOINTMENT_CANCELLED') return 'Lịch hẹn đã bị hủy';
+    if (code === 'APPOINTMENT_COMPLETED') return 'Lịch hẹn đã hoàn thành';
+    return code;
+  }
 
   function handleLogout() {
     clearSession();
@@ -38,22 +76,22 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-[#FAF9F6]/90 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-        <Link href="/" className="flex items-center gap-2 text-[#52796F]">
+      <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-4 px-6 py-3 lg:px-12">
+        <Link href="/" className="flex shrink-0 items-center gap-2 text-[#52796F]">
           <HeartHandshake className="h-6 w-6" strokeWidth={1.75} />
-          <span className="text-lg font-bold tracking-tight text-[#1E293B]">
+          <span className="whitespace-nowrap text-lg font-bold tracking-tight text-[#1E293B]">
             MentalS
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-6 md:flex">
+        <nav className="hidden items-center gap-4 lg:gap-6 md:flex">
           {navItems.map((item) => {
             const active = pathname?.startsWith(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`text-sm font-medium transition ${
+                className={`whitespace-nowrap text-sm font-medium transition ${
                   active
                     ? 'text-[#52796F] underline decoration-[#A4C3B2] decoration-2 underline-offset-8'
                     : 'text-[#64748B] hover:text-[#1E293B]'
@@ -66,6 +104,56 @@ export function SiteHeader() {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
+          {user && (
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setNotifOpen(!notifOpen)}
+                className="relative cursor-pointer rounded-xl border border-[#E2E8F0] bg-white p-2 text-[#64748B] transition hover:text-[#1E293B]"
+                aria-label="Thông báo"
+              >
+                <Bell className="h-4 w-4" />
+                {notifications.length > 0 && (
+                  <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#F6BD60] px-1 text-[10px] font-bold text-[#1E293B]">
+                    {notifications.length}
+                  </span>
+                )}
+              </button>
+
+              {notifOpen && (
+                <div className="absolute right-0 mt-2 w-72 rounded-2xl border border-[#E2E8F0] bg-white p-3 shadow-lg">
+                  <p className="text-xs font-semibold text-[#1E293B]">Thông báo</p>
+                  <div className="mt-2 max-h-60 space-y-1.5 overflow-y-auto">
+                    {notifications.length === 0 ? (
+                      <p className="py-3 text-center text-xs text-[#64748B]">
+                        Không có thông báo mới
+                      </p>
+                    ) : (
+                      notifications.slice(0, 6).map((n) => (
+                        <button
+                          key={n.id}
+                          type="button"
+                          onClick={() => {
+                            setNotifOpen(false);
+                            router.push('/admin');
+                          }}
+                          className="w-full cursor-pointer rounded-xl bg-[#FAF9F6] p-2.5 text-left text-xs transition hover:bg-[#A4C3B2]/20"
+                        >
+                          <p className="font-medium text-[#1E293B]">
+                            {formatNotifLabel(n.templateCode)}
+                          </p>
+                          <p className="mt-0.5 text-[10px] text-[#64748B]">
+                            {new Date(n.createdAt).toLocaleString('vi-VN')}
+                          </p>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           {user ? (
             <button
               type="button"

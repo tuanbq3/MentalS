@@ -155,7 +155,7 @@ export default function ChatPage() {
     <div className="flex min-h-screen flex-col bg-[#FAF9F6]">
       <SiteHeader />
 
-      <div className="mx-auto flex w-full max-w-6xl flex-1 gap-6 px-4 py-6 sm:px-6">
+      <div className="mx-auto flex w-full max-w-[1600px] flex-1 gap-6 px-6 py-6 lg:px-12">
         {/* Desktop Sidebar (25%) */}
         <aside className="hidden w-1/4 shrink-0 lg:block">
           <Card className="h-[calc(100vh-8rem)]">{sidebarContent}</Card>

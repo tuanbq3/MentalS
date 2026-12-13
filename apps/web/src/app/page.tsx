@@ -8,7 +8,7 @@ export default function HomePage() {
     <div className="min-h-screen bg-[#FAF9F6]">
       <SiteHeader />
 
-      <main className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
+      <main className="mx-auto w-full max-w-[1600px] px-6 py-12 lg:px-12">
         <section className="text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#A4C3B2]/25 px-3.5 py-1 text-xs font-medium text-[#52796F]">
             <ShieldCheck className="h-4 w-4" strokeWidth={1.75} />

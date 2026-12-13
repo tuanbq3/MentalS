@@ -33,7 +33,7 @@ export function Button({
 
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition disabled:opacity-50 ${styles} ${className}`}
+      className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${styles} ${className}`}
       {...props}
     >
       {children}
@@ -61,7 +61,7 @@ export function Badge({
       <button
         type="button"
         onClick={onClick}
-        className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium transition ${base} ${className}`}
+        className={`inline-flex cursor-pointer items-center rounded-full border px-3 py-1 text-xs font-medium transition ${base} ${className}`}
       >
         {children}
       </button>

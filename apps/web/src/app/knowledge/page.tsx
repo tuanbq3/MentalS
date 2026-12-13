@@ -62,7 +62,7 @@ export default function KnowledgePage() {
     <div className="min-h-screen bg-[#FAF9F6]">
       <SiteHeader />
 
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <main className="mx-auto w-full max-w-[1600px] px-6 py-10 lg:px-12">
         {/* Hero Search & Category Filters */}
         <section className="max-w-3xl">
           <h1 className="text-2xl font-bold text-[#1E293B] sm:text-3xl">

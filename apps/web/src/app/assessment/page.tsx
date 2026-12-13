@@ -349,7 +349,7 @@ export default function AssessmentPage() {
   return (
     <div className="min-h-screen bg-[#FAF9F6]">
       <SiteHeader />
-      <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+      <main className="mx-auto w-full max-w-[1600px] px-6 py-10 lg:px-12">
         <div className="max-w-2xl">
           <h1 className="text-2xl font-bold text-[#1E293B]">Thang đo Tâm lý</h1>
           <p className="mt-2 text-sm text-[#64748B]">

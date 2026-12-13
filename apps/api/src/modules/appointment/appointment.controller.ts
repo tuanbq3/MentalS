@@ -63,6 +63,8 @@ export class AppointmentController {
     return this.appointmentService.listOpenAvailability(user);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.COUNSELOR, Role.ADMIN)
   @Post('availability')
   createAvailability(
@@ -72,6 +74,8 @@ export class AppointmentController {
     return this.appointmentService.createAvailability(user, dto);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.STUDENT)
   @Post()
   bookAppointment(
@@ -81,12 +85,16 @@ export class AppointmentController {
     return this.appointmentService.bookAppointment(user, dto);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.COUNSELOR)
   @Get('admin')
   listAllForAdmin(@CurrentUser() user: AuthUser) {
     return this.appointmentService.listAllForAdmin(user);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.COUNSELOR)
   @Post('manual-block')
   manualBlockSlot(
@@ -96,24 +104,32 @@ export class AppointmentController {
     return this.appointmentService.manualBlockSlot(user, body);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.COUNSELOR)
   @Get('reminders/today')
   getTodayReminders(@CurrentUser() user: AuthUser) {
     return this.appointmentService.getTodayReminders(user);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.COUNSELOR)
   @Get('notifications')
   listNotifications(@CurrentUser() user: AuthUser) {
     return this.appointmentService.listNotifications(user);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.STUDENT, Role.COUNSELOR)
   @Get('mine')
   listMine(@CurrentUser() user: AuthUser) {
     return this.appointmentService.listMine(user);
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.STUDENT, Role.COUNSELOR)
   @Patch(':id/status')
   updateStatus(

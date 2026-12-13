@@ -478,7 +478,7 @@ export default function AdminPage() {
     <div className="min-h-screen bg-[#FAF9F6]">
       <SiteHeader />
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <main className="mx-auto w-full max-w-[1600px] px-6 py-8 lg:px-12">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-[#1E293B]">Trang Quản trị</h1>
@@ -499,7 +499,7 @@ export default function AdminPage() {
                 setMessage(null);
                 setError(null);
               }}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition ${tab === t.id
+              className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition ${tab === t.id
                 ? 'bg-[#52796F] text-white shadow-sm'
                 : 'bg-white text-[#64748B] hover:text-[#1E293B]'
                 }`}
@@ -811,7 +811,8 @@ export default function AdminPage() {
             </div>
 
             {qEditorAssmId && (
-              <div className="mt-6 rounded-xl border border-[#A4C3B2] bg-[#FAF9F6] p-5">
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
+                <div className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#A4C3B2] bg-[#FAF9F6] p-6 shadow-xl">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h3 className="text-sm font-bold text-[#1E293B]">
@@ -823,29 +824,38 @@ export default function AdminPage() {
                         : 'Chưa có lượt làm bài — cập nhật trực tiếp trên phiên bản hiện tại.'}
                     </p>
                   </div>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    disabled={qList.length >= 9}
-                    onClick={() =>
-                      setQList((prev) => [
-                        ...prev,
-                        {
-                          prompt: 'Câu hỏi mới...',
-                          isHighRisk: false,
-                          options: [
-                            { label: 'Không bao giờ', score: 0 },
-                            { label: 'Thỉnh thoảng', score: 1 },
-                            { label: 'Thường xuyên', score: 2 },
-                            { label: 'Luôn luôn', score: 3 },
-                          ],
-                        },
-                      ])
-                    }
-                    className="px-3 py-1.5 text-xs"
-                  >
-                    + Thêm câu hỏi ({qList.length}/9)
-                  </Button>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() =>
+                        setQList((prev) => [
+                          ...prev,
+                          {
+                            prompt: 'Câu hỏi mới...',
+                            isHighRisk: false,
+                            options: [
+                              { label: 'Không bao giờ', score: 0 },
+                              { label: 'Thỉnh thoảng', score: 1 },
+                              { label: 'Thường xuyên', score: 2 },
+                              { label: 'Luôn luôn', score: 3 },
+                            ],
+                          },
+                        ])
+                      }
+                      className="px-3 py-1.5 text-xs"
+                    >
+                      + Thêm câu hỏi ({qList.length})
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setQEditorAssmId(null)}
+                      className="px-3 py-1.5 text-xs"
+                    >
+                      Đóng
+                    </Button>
+                  </div>
                 </div>
 
                 <div className="mt-4 space-y-3">
@@ -854,7 +864,7 @@ export default function AdminPage() {
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-semibold text-[#52796F]">Câu {qi + 1}</span>
                         <div className="flex items-center gap-3">
-                          <label className="flex items-center gap-1 text-xs text-[#64748B]">
+                          <label className="flex cursor-pointer items-center gap-1 text-xs text-[#64748B] hover:text-[#1E293B]">
                             <input
                               type="checkbox"
                               checked={q.isHighRisk}
@@ -863,13 +873,14 @@ export default function AdminPage() {
                                 next[qi].isHighRisk = e.target.checked;
                                 setQList(next);
                               }}
+                              className="cursor-pointer"
                             />
                             Nguy cơ cao
                           </label>
                           <button
                             type="button"
                             onClick={() => setQList((prev) => prev.filter((_, idx) => idx !== qi))}
-                            className="text-xs text-red-600 hover:underline"
+                            className="cursor-pointer rounded px-1.5 py-0.5 text-xs text-red-600 transition hover:bg-red-50 hover:underline"
                           >
                             Xóa
                           </button>
@@ -898,7 +909,7 @@ export default function AdminPage() {
                               });
                               setQList(next);
                             }}
-                            className="text-xs font-medium text-[#52796F] hover:underline"
+                            className="cursor-pointer rounded px-1.5 py-0.5 text-xs font-medium text-[#52796F] transition hover:bg-[#A4C3B2]/20 hover:underline"
                           >
                             + Thêm đáp án
                           </button>
@@ -933,7 +944,7 @@ export default function AdminPage() {
                                   next[qi].options = next[qi].options.filter((_, idx) => idx !== oi);
                                   setQList(next);
                                 }}
-                                className="text-xs text-red-500 hover:underline"
+                                className="cursor-pointer rounded px-1.5 py-0.5 text-xs text-red-500 transition hover:bg-red-50 hover:underline"
                               >
                                 Xóa
                               </button>
@@ -952,6 +963,7 @@ export default function AdminPage() {
                   <Button type="button" variant="outline" onClick={() => setQEditorAssmId(null)} className="px-4 py-2 text-xs">
                     Đóng
                   </Button>
+                </div>
                 </div>
               </div>
             )}

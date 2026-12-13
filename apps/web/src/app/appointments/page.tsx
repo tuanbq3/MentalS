@@ -93,7 +93,7 @@ export default function AppointmentsPage() {
     <div className="min-h-screen bg-[#FAF9F6]">
       <SiteHeader />
 
-      <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+      <main className="mx-auto w-full max-w-[1600px] px-6 py-10 lg:px-12">
         {bookingCode ? (
           <Card className="p-8 text-center">
             <CheckCircle2 className="mx-auto h-12 w-12 text-[#52796F]" strokeWidth={1.75} />

@@ -71,7 +71,7 @@ export default function LoginPage() {
                 setMode('login');
                 setError(null);
               }}
-              className={`flex-1 rounded-lg py-2 text-sm font-medium transition ${
+              className={`flex-1 cursor-pointer rounded-lg py-2 text-sm font-medium transition ${
                 mode === 'login'
                   ? 'bg-white text-[#1E293B] shadow-sm'
                   : 'text-[#64748B]'
@@ -87,7 +87,7 @@ export default function LoginPage() {
                 setPassword('');
                 setError(null);
               }}
-              className={`flex-1 rounded-lg py-2 text-sm font-medium transition ${
+              className={`flex-1 cursor-pointer rounded-lg py-2 text-sm font-medium transition ${
                 mode === 'register'
                   ? 'bg-white text-[#1E293B] shadow-sm'
                   : 'text-[#64748B]'
